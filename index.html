@@ -95,6 +95,13 @@ p { margin: 0; }
 h2.titolo { font-size: 50px; margin-top: 10px; }
 .intro { margin-top: 14px; color: var(--tenue); font-size: 17px; }
 
+/* prenota */
+.prenota .pr-punti { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.prenota .pr-punti li { font-size: 14px; font-weight: 500; padding: 7px 13px; border-radius: var(--r-pill); background: var(--cielo); color: var(--fg); }
+.prenota .pr-motore { margin-top: 22px; min-height: 420px; background: #fff; border-radius: 28px; box-shadow: inset 0 0 0 2px var(--bordo); overflow: hidden; padding: 6px; }
+.prenota .pr-motore iframe { width: 100% !important; border: 0; }
+.prenota .pr-nota { margin-top: 12px; font-size: 14px; color: var(--tenue); }
+
 /* casa */
 .casa figure { margin: 22px 0 0; }
 .casa figure img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--r-blob) var(--r-blob) var(--r-blob) 140px; }
@@ -312,6 +319,7 @@ footer .logo-grande { width: 150px; }
     <span class="logo-m " aria-hidden="true"></span>
   </a>
   <nav class="nav-desk" aria-label="Sezioni">
+    <a href="#prenota" data-t="nav.prenota">Prenota</a>
     <a href="#casa" data-t="nav.casa">La casa</a>
     <a href="#milano" data-t="nav.milano">Milano</a>
     <a href="#dove" data-t="nav.dove">Dove siamo</a>
@@ -334,8 +342,8 @@ footer .logo-grande { width: 150px; }
     <h1 data-t="hero.titolo"></h1>
     <p class="lead" data-t="hero.lead"></p>
     <div class="azioni">
-      <a class="btn largo" href="#casa" data-t="hero.cta1"></a>
-      <a class="btn largo chiaro" href="#milano" data-t="hero.cta2"></a>
+      <a class="btn largo" href="#prenota" data-t="hero.cta1"></a>
+      <a class="btn largo chiaro" href="#casa" data-t="hero.cta2"></a>
     </div>
     <div class="chips">
       <span class="chip" data-t="chip.trilocale"></span>
@@ -371,6 +379,19 @@ footer .logo-grande { width: 150px; }
       <li><span class="n">3</span><h3 data-t="sog.p3t"></h3><p data-t="sog.p3"></p></li>
       <li><span class="n">4</span><h3 data-t="sog.p4t"></h3><p data-t="sog.p4"></p></li>
     </ol>
+  </section>
+
+  <section class="blocco prenota" id="prenota" aria-labelledby="prenota-titolo">
+    <p class="etichetta" data-t="pr.et"></p>
+    <h2 class="titolo" id="prenota-titolo" data-t="pr.titolo"></h2>
+    <p class="intro" data-t="pr.intro"></p>
+    <ul class="pr-punti">
+      <li data-t="pr.p1"></li>
+      <li data-t="pr.p2"></li>
+      <li data-t="pr.p3"></li>
+    </ul>
+    <div class="pr-motore" id="apartmentIframeAll"></div>
+    <p class="pr-nota" data-t="pr.nota"></p>
   </section>
 
   <section class="milano" id="milano" aria-labelledby="milano-titolo">
@@ -453,19 +474,22 @@ footer .logo-grande { width: 150px; }
 
   const T = {
     it: {
-      'nav.checkin': 'Check-in', 'nav.casa': 'La casa', 'nav.milano': 'Milano', 'nav.dove': 'Dove siamo',
+      'nav.checkin': 'Check-in', 'nav.prenota': 'Prenota', 'nav.casa': 'La casa', 'nav.milano': 'Milano', 'nav.dove': 'Dove siamo',
       'alt.hero': 'Soggiorno con divano in velluto, Smart TV, palma e specchi a forma di nuvola',
       'alt.casa': 'Camera matrimoniale con letto bianco, armadio con ante in vetro e quadri alle pareti',
       'hero.titolo': 'Bee&amp;Blu, Milano.',
       'hero.lead': 'Trilocale con due camere e balcone privato in via Bressanone, zona Certosa. Fino a 3 ospiti, self check-in, a pochi minuti da tram 14 e M1.',
-      'hero.cta1': 'Scopri la casa', 'hero.cta2': 'Cosa fare a Milano',
+      'hero.cta1': 'Prenota il tuo soggiorno', 'hero.cta2': 'Scopri la casa',
+      'pr.et': 'Prenota', 'pr.titolo': 'Prenota direttamente con noi.', 'pr.intro': 'Scegli le date, vedi subito disponibilità e prezzo e ricevi la conferma immediata.',
+      'pr.p1': 'Prezzo finale chiaro: pulizie incluse', 'pr.p2': 'Nessun costo di servizio dei portali', 'pr.p3': 'Ti rispondo io, direttamente',
+      'pr.nota': 'La tassa di soggiorno del Comune di Milano (9,50 € a persona a notte, max 14 notti) si paga a parte.',
       'chip.trilocale': 'Fino a 3 ospiti', 'chip.self': 'Self check-in', 'chip.balcone': 'Balcone privato',
       'casa.et': 'La casa', 'casa.titolo': 'Due camere, soggiorno e balcone.',
       'casa.intro': 'Una camera con letto matrimoniale, una con letto singolo, soggiorno e cucina attrezzata con forno e piano cottura. Casa tutta elettrica, con aria condizionata e Wi-Fi.',
       'casa.didascalia': 'La camera matrimoniale.',
       'dot.divano': '2 camere da letto', 'dot.luce': 'Aria condizionata', 'dot.balcone': 'Balcone privato',
       'sog.et': 'Il soggiorno', 'sog.titolo': 'Self check-in dalle 15:00.', 'sog.intro': 'Nessun appuntamento per le chiavi: entri con un codice.',
-      'sog.p1t': 'Prenoti', 'sog.p1': 'Su Airbnb o Booking.',
+      'sog.p1t': 'Prenoti', 'sog.p1': 'Qui sul sito, oppure su Airbnb o Booking.',
       'sog.p2t': 'Check-in online', 'sog.p2': 'Ricevi un link e registri gli ospiti, come richiesto dalla legge.',
       'sog.p3t': 'Ricevi il codice', 'sog.p3': "Il giorno prima dell'arrivo ti mando il codice del tastierino.",
       'sog.p4t': 'Entri', 'sog.p4': 'Dalle 15:00. Il check-out è entro le 11:00.',
@@ -509,19 +533,22 @@ footer .logo-grande { width: 150px; }
       documenti: [['IDENT', "Carta d'identità"], ['IDELE', "Carta d'identità elettronica"], ['PASOR', 'Passaporto'], ['PATEN', 'Patente di guida']],
     },
     en: {
-      'nav.checkin': 'Check-in', 'nav.casa': 'The flat', 'nav.milano': 'Milan', 'nav.dove': 'Location',
+      'nav.checkin': 'Check-in', 'nav.prenota': 'Book', 'nav.casa': 'The flat', 'nav.milano': 'Milan', 'nav.dove': 'Location',
       'alt.hero': 'Living room with velvet sofa, smart TV, a palm and cloud-shaped mirrors',
       'alt.casa': 'Double bedroom with white bed, glass-door wardrobe and framed prints',
       'hero.titolo': 'Bee&amp;Blu, Milan.',
       'hero.lead': 'Two-bedroom apartment with a private balcony on Via Bressanone, Certosa area. Up to 3 guests, self check-in, a few minutes from tram 14 and the M1 metro.',
-      'hero.cta1': 'See the apartment', 'hero.cta2': 'Things to do in Milan',
+      'hero.cta1': 'Book your stay', 'hero.cta2': 'See the apartment',
+      'pr.et': 'Book', 'pr.titolo': 'Book directly with us.', 'pr.intro': 'Pick your dates, see availability and price right away and get instant confirmation.',
+      'pr.p1': 'Clear final price, cleaning included', 'pr.p2': 'No booking-site service fees', 'pr.p3': 'You talk to me, directly',
+      'pr.nota': 'The Milan city tax (€9.50 per person per night, max 14 nights) is paid separately.',
       'chip.trilocale': 'Up to 3 guests', 'chip.self': 'Self check-in', 'chip.balcone': 'Private balcony',
       'casa.et': 'The apartment', 'casa.titolo': 'Two bedrooms, living room and balcony.',
       'casa.intro': 'One bedroom with a double bed, one with a single bed, a living room and a kitchen with oven and hob. Fully electric, with air conditioning and Wi-Fi.',
       'casa.didascalia': 'The double bedroom.',
       'dot.divano': '2 bedrooms', 'dot.luce': 'Air conditioning', 'dot.balcone': 'Private balcony',
       'sog.et': 'Your stay', 'sog.titolo': 'Self check-in from 3:00 pm.', 'sog.intro': 'No key handover: you get in with a code.',
-      'sog.p1t': 'Book', 'sog.p1': 'On Airbnb or Booking.',
+      'sog.p1t': 'Book', 'sog.p1': 'Right here on the website, or on Airbnb or Booking.',
       'sog.p2t': 'Online check-in', 'sog.p2': 'You get a link and register all guests, as Italian law requires.',
       'sog.p3t': 'Get your code', 'sog.p3': 'The day before arrival I send you the keypad code.',
       'sog.p4t': 'Come in', 'sog.p4': 'From 3:00 pm. Check-out is by 11:00 am.',
@@ -657,6 +684,24 @@ footer .logo-grande { width: 150px; }
     new IntersectionObserver((v) => { $('#wa').classList.toggle('nascosto', v[0].isIntersecting); }, { rootMargin: '-30% 0px -30% 0px' }).observe(document.getElementById('checkin'));
   }
 
+  // --- Prenotazione diretta (Smoobu Booking Engine)
+  const SMOOBU_IFRAME = 'https://login.smoobu.com/{lng}/booking-tool/iframe/1946789';
+  let smoobuLingua = null;
+  function caricaPrenota() {
+    const box = document.getElementById('apartmentIframeAll');
+    if (!box || smoobuLingua === lingua) return;
+    const avvia = () => {
+      box.innerHTML = '';
+      smoobuLingua = lingua;
+      try { window.BookingToolIframe.initialize({ url: SMOOBU_IFRAME.replace('{lng}', lingua === 'en' ? 'en' : 'it'), baseUrl: 'https://login.smoobu.com', target: '#apartmentIframeAll' }); } catch (e) { console.warn('Smoobu', e); }
+    };
+    if (window.BookingToolIframe) return avvia();
+    const sc = document.createElement('script');
+    sc.src = 'https://login.smoobu.com/js/Settings/BookingToolIframe.js';
+    sc.onload = avvia;
+    document.head.appendChild(sc);
+  }
+
   function applicaLingua() {
     document.documentElement.lang = lingua;
     document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
@@ -668,6 +713,7 @@ footer .logo-grande { width: 150px; }
     $('#privacy-testo').innerHTML = PRIVACY[lingua]();
     disegnaIdee();
     render();
+    caricaPrenota();
   }
   document.querySelectorAll('[data-lingua]').forEach((b) => b.addEventListener('click', () => {
     lingua = b.dataset.lingua;
