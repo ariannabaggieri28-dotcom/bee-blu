@@ -482,7 +482,7 @@ footer .logo-grande { width: 150px; }
       'hero.cta1': 'Prenota il tuo soggiorno', 'hero.cta2': 'Scopri la casa',
       'pr.et': 'Prenota', 'pr.titolo': 'Prenota direttamente con noi.', 'pr.intro': 'Scegli le date, vedi subito disponibilità e prezzo e ricevi la conferma immediata.',
       'pr.p1': 'Prezzo finale chiaro: pulizie incluse', 'pr.p2': 'Nessun costo di servizio dei portali', 'pr.p3': 'Ti rispondo io, direttamente',
-      'pr.nota': 'La tassa di soggiorno del Comune di Milano (9,50 € a persona a notte, max 14 notti) si paga a parte.',
+      'pr.nota': 'Cancellazione gratuita fino a 7 giorni prima. La tassa di soggiorno (9,50 € a persona a notte, max 14 notti) si paga a parte. <a href="/condizioni">Condizioni di prenotazione</a>',
       'chip.trilocale': 'Fino a 3 ospiti', 'chip.self': 'Self check-in', 'chip.balcone': 'Balcone privato',
       'casa.et': 'La casa', 'casa.titolo': 'Due camere, soggiorno e balcone.',
       'casa.intro': 'Una camera con letto matrimoniale, una con letto singolo, soggiorno e cucina attrezzata con forno e piano cottura. Casa tutta elettrica, con aria condizionata e Wi-Fi.',
@@ -541,7 +541,7 @@ footer .logo-grande { width: 150px; }
       'hero.cta1': 'Book your stay', 'hero.cta2': 'See the apartment',
       'pr.et': 'Book', 'pr.titolo': 'Book directly with us.', 'pr.intro': 'Pick your dates, see availability and price right away and get instant confirmation.',
       'pr.p1': 'Clear final price, cleaning included', 'pr.p2': 'No booking-site service fees', 'pr.p3': 'You talk to me, directly',
-      'pr.nota': 'The Milan city tax (€9.50 per person per night, max 14 nights) is paid separately.',
+      'pr.nota': 'Free cancellation up to 7 days before arrival. The city tax (€9.50 per person per night, max 14 nights) is paid separately. <a href="/condizioni?lang=en">Booking terms</a>',
       'chip.trilocale': 'Up to 3 guests', 'chip.self': 'Self check-in', 'chip.balcone': 'Private balcony',
       'casa.et': 'The apartment', 'casa.titolo': 'Two bedrooms, living room and balcony.',
       'casa.intro': 'One bedroom with a double bed, one with a single bed, a living room and a kitchen with oven and hob. Fully electric, with air conditioning and Wi-Fi.',
@@ -730,6 +730,7 @@ footer .logo-grande { width: 150px; }
   function chiudiPrivacy() { priv.hidden = true; document.body.style.overflow = ''; primaPrivacy?.focus(); }
   $('#chiudi-privacy').addEventListener('click', chiudiPrivacy);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !priv.hidden) chiudiPrivacy(); });
+  if (location.hash === '#privacy') { priv.hidden = false; document.body.style.overflow = 'hidden'; }
 
   // --- Cosa fare a Milano
   function statoIdea(i) {
