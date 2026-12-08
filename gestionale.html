@@ -73,7 +73,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .avviso { background: var(--err-bg); color: var(--err); border-radius: 18px; padding: 12px 14px; font-size: 14px; font-weight: 500; display: flex; gap: 10px; align-items: flex-start; }
 .avviso.att { background: var(--att-bg); color: var(--att); }
 .avviso button { margin-left: auto; flex: none; }
-.tab { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(1100px, 100%); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--superficie); border-top: 1px solid var(--bordo); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 20; }
+.tab { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(1100px, 100%); display: grid; grid-template-columns: repeat(5, 1fr); background: var(--superficie); border-top: 1px solid var(--bordo); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 20; }
 .tab button { border: 0; background: none; cursor: pointer; padding: 8px 2px; border-radius: 14px; font-size: 12.5px; font-weight: 700; color: var(--tenue); display: grid; justify-items: center; gap: 3px; }
 .tab button svg { width: 22px; height: 22px; }
 .tab button[aria-current="page"] { color: var(--blu); background: var(--cielo); }
@@ -122,6 +122,35 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k.netto { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; justify-content: center; }
   .lista.due { grid-template-columns: 1fr 1fr; }
 }
+/* calendario */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal .dow { font-size: 11px; font-weight: 700; color: var(--tenue); text-align: center; padding: 4px 0; text-transform: uppercase; }
+.giorno { min-height: 64px; border-radius: 12px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--bordo); padding: 5px 5px 4px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; position: relative; overflow: hidden; border: 0; text-align: left; color: inherit; cursor: pointer; }
+.giorno.vuoto { background: transparent; box-shadow: none; cursor: default; }
+.giorno .n { font-weight: 900; font-size: 13px; }
+.giorno.oggi { box-shadow: inset 0 0 0 2px var(--blu); }
+.giorno.occ { background: var(--cielo); }
+.giorno .osp { background: var(--blu); color: var(--su-blu); border-radius: 6px; padding: 1px 4px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.giorno .prezzo { color: var(--tenue); font-weight: 700; }
+.giorno .ev { display: flex; gap: 2px; margin-top: auto; }
+.pallino { width: 7px; height: 7px; border-radius: 50%; background: var(--tenue); display: inline-block; flex: none; }
+.pallino.alto { background: var(--err); } .pallino.medio { background: var(--att); } .pallino.basso { background: var(--tenue); }
+.evento { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--bordo); font-size: 14.5px; }
+.evento:last-child { border-bottom: 0; }
+.evento .pallino { margin-top: 6px; }
+.evento small { display: block; color: var(--tenue); font-size: 12.5px; }
+.legenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--tenue); margin: 8px 0 0; }
+.legenda span { display: inline-flex; align-items: center; gap: 5px; }
+/* scadenze */
+.scad { display: grid; gap: 8px; }
+.scad .riga1 h3 { white-space: normal; }
+.cifra { font-size: 30px; font-weight: 900; letter-spacing: -0.03em; }
+.menu-voce { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 14px 4px; font-size: 16px; font-weight: 500; border-bottom: 1px solid var(--bordo); cursor: pointer; text-align: left; color: inherit; }
+.menu-voce:last-child { border-bottom: 0; }
+.menu-voce .badge { margin-left: auto; }
+.badge { background: var(--err); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 6px; font-weight: 700; }
+.diff { font-size: 13.5px; margin-top: 6px; }
+.diff del { color: var(--err); } .diff ins { color: var(--ok); text-decoration: none; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -144,13 +173,25 @@ const diffGiorni = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.pars
 const CAT = { pulizie: 'Pulizie', biancheria: 'Biancheria / kit', rimborso: 'Rimborso ospite', bollo: 'Marca da bollo', consumabili: 'Consumabili', manutenzione: 'Manutenzione', altro: 'Altro' };
 const TASSA = { portale: 'Pagata al portale', da_incassare: 'Da incassare', incassata: 'Incassata', a_carico_mio: 'A carico mio' };
 const ICONE = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>',
+  scad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   pren: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
   costi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7.5A6 6 0 1 0 17 16.5M4 10h9M4 14h9"/></svg>',
   avvisi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
 };
 
-const S = { vista: 'home', mese: oggiISO().slice(0, 7), filtro: 'prossime', pren: [], costi: [], ospiti: [], invii: [], controlli: [], persone: [], io: '', par: { cedolare: 0.21 } };
+const S = { vista: 'home', mese: oggiISO().slice(0, 7), filtro: 'prossime', pren: [], costi: [], ospiti: [], invii: [], controlli: [], persone: [], io: '', scadenze: [], eventi: [], storico: [], copie: [], cal: {}, calMese: oggiISO().slice(0, 7), par: { cedolare: 0.21 } };
+// Legge un importo scritto a mano: accetta "12,50", "12.50", "1.200,50", spazi e il simbolo €.
+function leggiEuro(v) {
+  let t = String(v ?? '').replace(/[€\s]/g, '');
+  if (t === '') return null;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); // 1.200 = milleduecento
+  const n = Number(t);
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+}
+const campoEuro = (id, nome, etichetta, valore, extra = '') => `<div class="campo"><label for="${id}">${etichetta}</label><input id="${id}" name="${nome}" type="text" inputmode="decimal" autocomplete="off" value="${valore == null ? '' : String(valore).replace('.', ',')}" ${extra}></div>`;
 
 // ---------- Calcoli
 function costiDi(p) { return S.costi.filter((c) => c.prenotazione_id === p.id); }
@@ -197,7 +238,7 @@ const attive = () => S.pren.filter((p) => p.stato !== 'annullata' && p.codice_ca
 
 // ---------- Dati
 async function carica() {
-  const [p, c, o, i, k, imp, adm, me] = await Promise.all([
+  const [p, c, o, i, k, imp, adm, me, sc, ev] = await Promise.all([
     sb.from('prenotazioni').select('id,canale,codice_canale,titolare,email,telefono,data_arrivo,notti,ospiti_attesi,stato,smoobu_id,importo_lordo,costo_portale,tassa_soggiorno,tassa_stato,importi_manuali,note,lingua').order('data_arrivo'),
     sb.from('costi').select('*').order('giorno'),
     sb.from('ospiti').select('id,prenotazione_id,creato_il'),
@@ -206,12 +247,15 @@ async function carica() {
     sb.from('impostazioni').select('valore').eq('chiave', 'contabilita').maybeSingle(),
     sb.from('amministratori').select('email,nome,ruolo,creato_il').order('creato_il'),
     sb.auth.getUser(),
+    sb.from('v_scadenze').select('*').order('scadenza'),
+    sb.from('eventi').select('*').gte('inizio', piu(oggiISO(), -120)).order('inizio'),
   ]);
   const err = [p, c, o, i].find((r) => r.error);
   if (err) throw err.error;
   S.pren = p.data; S.costi = c.data; S.ospiti = o.data; S.invii = i.data; S.controlli = k.data || [];
   if (imp.data?.valore) S.par = imp.data.valore;
   S.persone = adm.data || []; S.io = (me.data?.user?.email || '').toLowerCase();
+  S.scadenze = sc.data || []; S.eventi = ev.data || [];
 }
 
 // ---------- Viste
@@ -241,6 +285,7 @@ function vistaHome() {
   const daIncassare = attive().filter((p) => p.tassa_stato === 'da_incassare' && Number(p.tassa_soggiorno) && p.data_arrivo <= oggiISO());
 
   const oggi = oggiISO();
+  const scadVicine = S.scadenze.filter((x) => !x.pagata_il && x.giorni_mancanti <= 30);
   const prossimi = attive().filter((p) => partenza(p) >= oggi && p.data_arrivo <= piu(oggi, 14));
   const problemi = attive().filter((p) => { const s = statoCheckin(p); return s.cls === 'err' && partenza(p) >= piu(oggi, -2); });
 
@@ -258,7 +303,8 @@ function vistaHome() {
       <div class="k"><span>Tassa da versare al Comune</span><b>${eur0(tassaVers)}</b><small>Esclusa quella di Airbnb</small></div>
     </div>
   </section>
-  ${problemi.length || daIncassare.length ? `<section class="sez"><div class="titolo-sez"><h2>Da sistemare</h2></div><div class="lista">
+  ${problemi.length || daIncassare.length || scadVicine.length ? `<section class="sez"><div class="titolo-sez"><h2>Da sistemare</h2></div><div class="lista">
+    ${scadVicine.map((x) => `<div class="avviso ${x.giorni_mancanti < 0 ? '' : 'att'}">📅 <span><b>${esc(x.titolo)}</b>: ${x.giorni_mancanti < 0 ? 'scaduta il ' + gg(x.scadenza) : x.giorni_mancanti === 0 ? 'scade oggi' : 'scade il ' + gg(x.scadenza) + ' (tra ' + x.giorni_mancanti + ' giorni)'}${Number(x.dovuto) ? ' · ' + eur(x.dovuto) : ''}</span><button class="btn piccolo chiaro" data-vista="scad">Apri</button></div>`).join('')}
     ${problemi.map((p) => `<div class="avviso">⚠️ <span><b>${esc(p.titolare)}</b> (${gg(p.data_arrivo)}): ${esc(statoCheckin(p).txt.toLowerCase())}</span><button class="btn piccolo chiaro" data-apri="${p.id}">Apri</button></div>`).join('')}
     ${daIncassare.map((p) => `<div class="avviso att">💶 <span>Tassa di <b>${esc(p.titolare)}</b>: ${eur(p.tassa_soggiorno)} ancora da incassare</span><button class="btn piccolo chiaro" data-incassa="${p.id}">Incassata</button></div>`).join('')}
   </div></section>` : ''}
@@ -293,6 +339,205 @@ function vistaCosti() {
   </section>`;
 }
 
+function vistaScadenze() {
+  const aperte = S.scadenze.filter((x) => !x.pagata_il);
+  const chiuse = S.scadenze.filter((x) => x.pagata_il).reverse();
+  const card = (x) => {
+    const tassa = x.tipo === 'tassa_trimestre' || x.tipo === 'tassa_annuale';
+    const gm = x.giorni_mancanti;
+    const chip = x.pagata_il ? `<span class="chip ok">${x.tipo === 'tassa_annuale' ? 'Inviata' : 'Pagata'} il ${gg(x.pagata_il)}</span>`
+      : gm < 0 ? `<span class="chip err">Scaduta da ${-gm} giorni</span>` : gm <= 7 ? `<span class="chip err">Tra ${gm} giorni</span>` : gm <= 30 ? `<span class="chip att">Tra ${gm} giorni</span>` : `<span class="chip">Tra ${gm} giorni</span>`;
+    const diff = x.pagata_il && x.importo_pagato != null && tassa && x.tipo === 'tassa_trimestre' && Math.abs(Number(x.importo_pagato) - Number(x.dovuto)) > 0.009;
+    return `<div class="card" style="cursor:default">
+      <div class="riga1"><h3>${esc(x.titolo)}</h3></div>
+      <div class="meta">Entro ${gg(x.scadenza, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${x.periodo_inizio && x.tipo === 'tassa_trimestre' ? ` · arrivi dal ${gg(x.periodo_inizio)} al ${gg(x.periodo_fine)}` : ''}</div>
+      <div class="stati">${chip}</div>
+      ${tassa ? `<div class="soldi" style="align-items:baseline"><span>${x.tipo === 'tassa_annuale' ? 'Totale dell’anno da dichiarare' : 'Da versare al Comune'}</span><span class="n cifra">${eur(x.dovuto)}</span></div>
+        <div class="meta">${x.pernottamenti} pernottamenti tassati · ${x.prenotazioni} prenotazioni${Number(x.airbnb) ? ` · Airbnb ha già versato ${eur(x.airbnb)} per conto tuo` : ''}</div>
+        ${Number(x.da_incassare) && !x.pagata_il ? `<div class="avviso att" style="margin-top:8px">💶 <span>Di questi, ${eur(x.da_incassare)} non li hai ancora incassati dagli ospiti.</span></div>` : ''}` : ''}
+      ${x.note ? `<div class="meta">📝 ${esc(x.note)}</div>` : ''}
+      ${x.pagata_il && x.importo_pagato != null ? `<div class="meta">Hai segnato ${eur(x.importo_pagato)}${diff ? ` · <b class="neg">diverso dal totale di ${eur(x.dovuto)}</b>: controlla se ci sono prenotazioni cambiate dopo il pagamento.` : ''}</div>` : ''}
+      <div class="azioni-p">${x.pagata_il ? `<button class="btn piccolo vuoto" data-scad-riapri="${x.id}">Segna come da fare</button>` : `<button class="btn piccolo" data-scad-paga="${x.id}">${x.tipo === 'tassa_annuale' ? 'Segna come inviata' : 'Segna come pagata'}</button>`}${x.tipo === 'altro' ? `<button class="x" data-scad-elimina="${x.id}" aria-label="Elimina">×</button>` : ''}</div>
+    </div>`;
+  };
+  return `<section class="sez"><div class="titolo-sez"><h2>Scadenze</h2><button class="btn piccolo dx" data-scad-nuova>+ Scadenza</button></div>
+    <p class="meta" style="margin:0 0 12px">I totali si calcolano da soli dalle prenotazioni: se correggi una tassa o una data, il totale si aggiorna. La tassa di Milano si dichiara e si versa ogni trimestre sul portale del Comune; quella delle prenotazioni Airbnb la versa Airbnb.</p>
+    <div class="scad">${aperte.map(card).join('') || '<p class="vuoto-txt">Nessuna scadenza aperta.</p>'}</div>
+    ${chiuse.length ? `<div class="titolo-sez" style="margin-top:22px"><h2 style="font-size:20px">Fatte</h2></div><div class="scad">${chiuse.map(card).join('')}</div>` : ''}
+  </section>`;
+}
+
+function vistaCalendario() {
+  const [y, m] = S.calMese.split('-').map(Number);
+  const nomeMese = new Date(y, m - 1, 15).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+  const giorniMese = new Date(y, m, 0).getDate();
+  const primo = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const smo = S.cal[S.calMese];
+  const oggi = oggiISO();
+  const iso = (d) => `${S.calMese}-${String(d).padStart(2, '0')}`;
+  const chi = (g) => attive().find((p) => p.data_arrivo <= g && g < partenza(p));
+  const evDi = (g) => S.eventi.filter((e) => e.inizio <= g && g <= (e.fine || e.inizio));
+  let celle = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map((d) => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < primo; i++) celle += '<div class="giorno vuoto"></div>';
+  let libere = 0, occupate = 0, potenziale = 0;
+  for (let d = 1; d <= giorniMese; d++) {
+    const g = iso(d); const p = chi(g); const ev = evDi(g); const r = smo?.giorni?.[g];
+    if (p) occupate++; else { libere++; if (r?.prezzo) potenziale += Number(r.prezzo); }
+    const nome = p ? (p.data_arrivo === g || d === 1 ? esc(p.titolare.split(' ')[0]) : '&nbsp;') : '';
+    celle += `<button class="giorno ${p ? 'occ' : ''} ${g === oggi ? 'oggi' : ''}" ${p ? `data-apri="${p.id}"` : `data-giorno="${g}"`} aria-label="${gg(g, { weekday: 'long', day: 'numeric', month: 'long' })}${p ? ', ' + esc(p.titolare) : ', libero'}${ev.length ? ', ' + ev.length + ' eventi' : ''}">
+      <span class="n">${d}</span>${p ? `<span class="osp">${nome}</span>` : r?.prezzo ? `<span class="prezzo">${Math.round(r.prezzo)} €</span>` : ''}
+      ${ev.length ? `<span class="ev">${ev.slice(0, 3).map((e) => `<i class="pallino ${e.impatto}"></i>`).join('')}</span>` : ''}</button>`;
+  }
+  const eventiMese = S.eventi.filter((e) => e.inizio <= iso(giorniMese) && (e.fine || e.inizio) >= iso(1));
+  const prezzi = smo === undefined ? '<p class="meta">Carico prezzi e disponibilità da Smoobu…</p>'
+    : smo?.configurato === false ? `<div class="avviso att" style="margin-top:10px">🔑 <span>Per vedere qui i prezzi di Smoobu notte per notte serve la chiave API di Smoobu nei segreti delle funzioni di Supabase (nome <b>SMOOBU_API_KEY</b>).</span></div>`
+    : smo?.errore ? `<p class="meta">Smoobu non risponde: ${esc(smo.errore)}</p>`
+    : `<p class="meta">Notti libere: ${libere} · prenotate: ${occupate}${potenziale ? ` · se vendi tutte le libere ai prezzi di Smoobu: ${eur0(potenziale)}` : ''}</p>`;
+  return `<section class="sez">
+    <div class="titolo-sez"><h2>Calendario</h2>
+      <div class="mese dx"><button data-cal-mese="-1" aria-label="Mese precedente">‹</button><strong>${esc(nomeMese)}</strong><button data-cal-mese="1" aria-label="Mese successivo">›</button></div>
+    </div>
+    <div class="cal">${celle}</div>
+    <div class="legenda"><span><i class="pallino alto"></i>evento molto richiesto</span><span><i class="pallino medio"></i>medio</span><span><i class="pallino basso"></i>piccolo</span><span>€ prezzo Smoobu notte libera</span></div>
+    ${prezzi}
+  </section>
+  <section class="sez"><div class="titolo-sez"><h2>Eventi a Milano</h2></div>
+    <div class="blocco" style="margin-top:0">${eventiMese.length ? eventiMese.map((e) => `<div class="evento"><i class="pallino ${e.impatto}"></i><span><b>${esc(e.titolo)}</b><small>${gg(e.inizio)}${e.fine && e.fine !== e.inizio ? ' – ' + gg(e.fine) : ''}${e.luogo ? ' · ' + esc(e.luogo) : ''}${e.impatto === 'alto' ? ' · alta richiesta: alza i prezzi e il minimo di notti' : ''}</small>${e.descrizione ? `<small>${esc(e.descrizione)}</small>` : ''}</span></div>`).join('') : '<p class="meta" style="margin:0">Nessun evento importante segnato per questo mese.</p>'}</div>
+    <p class="meta">Gli eventi si aggiornano da soli ogni mattina.</p>
+  </section>`;
+}
+
+const CAMPI_STORICO = { importo_lordo: 'incasso', costo_portale: 'commissioni', tassa_soggiorno: 'tassa', tassa_stato: 'stato tassa', note: 'note', importo: 'importo', categoria: 'tipo', giorno: 'data', descrizione: 'descrizione', data_arrivo: 'arrivo', notti: 'notti', ospiti_attesi: 'ospiti', stato: 'stato', pagata_il: 'pagata il', importo_pagato: 'importo pagato', email: 'email', ruolo: 'ruolo' };
+function descriviStorico(x) {
+  const r = x.dopo || x.prima || {};
+  const nome = x.tabella === 'prenotazioni' ? r.titolare : x.tabella === 'costi' ? `${CAT[r.categoria] || 'spesa'} ${eur(r.importo)}${r.prenotazione_id ? ' · ' + (S.pren.find((p) => p.id === r.prenotazione_id)?.titolare || '') : ''}` : x.tabella === 'scadenze' ? r.titolo : r.email;
+  let cambi = '';
+  if (x.azione === 'modificata' && x.prima && x.dopo) {
+    cambi = Object.keys(CAMPI_STORICO).filter((k) => k in x.dopo && JSON.stringify(x.prima[k]) !== JSON.stringify(x.dopo[k]))
+      .map((k) => `${CAMPI_STORICO[k]}: <del>${esc(x.prima[k] ?? '—')}</del> → <ins>${esc(x.dopo[k] ?? '—')}</ins>`).join(' · ');
+  }
+  return { nome, cambi };
+}
+function vistaStorico() {
+  const ripristinabile = (x) => x.prima && ((x.tabella === 'costi' && x.azione !== 'inserita') || (x.tabella === 'prenotazioni' && x.azione === 'modificata') || (x.tabella === 'scadenze' && x.azione === 'modificata'));
+  const righe = S.storico.map((x) => {
+    const d = descriviStorico(x);
+    if (x.azione === 'modificata' && !d.cambi && x.tabella === 'prenotazioni') return '';
+    return `<div class="costo-r"><div class="d"><b>${esc({ prenotazioni: 'Prenotazione', costi: 'Spesa', scadenze: 'Scadenza', amministratori: 'Accesso' }[x.tabella] || x.tabella)} ${esc(x.azione)}</b> · ${esc(d.nome || '')}
+      <small>${ora(x.quando)} · ${esc(x.chi === 'sistema' ? 'automatico (Smoobu o sistema)' : x.chi || '')}</small>${d.cambi ? `<div class="diff">${d.cambi}</div>` : ''}</div>
+      ${ripristinabile(x) ? `<button class="btn piccolo chiaro" data-ripristina="${x.id}">Ripristina</button>` : ''}</div>`;
+  }).join('');
+  return `<section class="sez"><div class="titolo-sez"><h2>Storico e sicurezza</h2></div>
+    <div class="blocco" style="margin-top:0"><h4>I tuoi dati sono al sicuro</h4>
+      <p class="meta" style="margin:0 0 8px">Ogni modifica resta nello storico qui sotto e si può annullare. Ogni notte il sistema fa una copia completa di tutto e la tiene per 60 giorni.</p>
+      ${S.copie.length ? `<p class="meta" style="margin:0 0 8px">Ultima copia: ${gg(S.copie[0].giorno, { day: 'numeric', month: 'long' })} (${S.copie[0].righe} righe) · copie disponibili: ${S.copie.length}</p>` : ''}
+      <div class="azioni-p"><button class="btn piccolo" data-scarica="json">Scarica tutto (backup)</button><button class="btn piccolo chiaro" data-scarica="csv">Scarica i conti (CSV)</button></div>
+    </div>
+    <div class="blocco"><h4>Ultime modifiche</h4>${righe || '<p class="meta" style="margin:0">Ancora nessuna modifica registrata.</p>'}</div>
+  </section>`;
+}
+
+function apriMenu() {
+  const velo = document.createElement('div');
+  velo.className = 'velo';
+  const voci = [['avvisi', '🔔', 'Avvisi', S.controlli.length], ['storico', '🛟', 'Storico, backup e ripristino'], ...(proprietaria() ? [['persone', '👥', 'Persone e accessi']] : []), ['ricarica', '↻', 'Aggiorna i dati'], ['esci', '↩', 'Esci']];
+  velo.innerHTML = `<div class="pannello" role="dialog" aria-modal="true" aria-label="Menu"><div class="testa-p"><h2>Menu</h2><button class="x" data-chiudi aria-label="Chiudi">×</button></div>
+    ${voci.map(([k, i, t, n]) => `<button class="menu-voce" data-menu="${k}"><span aria-hidden="true">${i}</span>${t}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('')}</div>`;
+  document.body.appendChild(velo);
+  velo.addEventListener('click', async (e) => {
+    if (e.target === velo || e.target.closest('[data-chiudi]')) return velo.remove();
+    const v = e.target.closest('[data-menu]')?.dataset.menu; if (!v) return;
+    velo.remove();
+    if (v === 'esci') { await sb.auth.signOut(); return login(); }
+    if (v === 'ricarica') { await aggiorna(); return toast('Aggiornato'); }
+    if (v === 'storico') await caricaStorico();
+    S.vista = v; render(); scrollTo(0, 0);
+  });
+}
+async function caricaStorico() {
+  const [st, cp] = await Promise.all([sb.from('storico').select('*').order('quando', { ascending: false }).limit(150), sb.rpc('copie_di_sicurezza')]);
+  S.storico = st.data || []; S.copie = cp.data || [];
+}
+async function caricaCalendario(mese) {
+  if (S.cal[mese] !== undefined) return;
+  const { data, error } = await sb.functions.invoke('smoobu', { body: { azione: 'calendario', mese } });
+  S.cal[mese] = error ? { errore: 'non raggiungibile' } : data;
+  if (S.vista === 'cal' && S.calMese === mese) render();
+}
+function scarica(tipo) {
+  const oggi = oggiISO();
+  let blob, nome;
+  if (tipo === 'json') {
+    const dati = { esportato_il: new Date().toISOString(), prenotazioni: S.pren, costi: S.costi, scadenze: S.scadenze, eventi: S.eventi, invii_alloggiati: S.invii.map(({ esito, ...r }) => ({ ...r, ok: esito?.generale?.ok })) };
+    blob = new Blob([JSON.stringify(dati, null, 2)], { type: 'application/json' }); nome = `beeblu-backup-${oggi}.json`;
+  } else {
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const n = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
+    const righe = [['Ospite', 'Canale', 'Codice', 'Arrivo', 'Notti', 'Ospiti', 'Stato', 'Incasso lordo', 'Commissioni', 'Cedolare', 'Pulizie e spese', 'Tassa a mio carico', 'Netto', 'Tassa soggiorno', 'Stato tassa'].join(';')];
+    for (const p of S.pren.filter((x) => x.codice_canale !== 'PROVA-2410')) {
+      const c = conti(p);
+      righe.push([q(p.titolare), q(p.canale), q(p.codice_canale), p.data_arrivo, p.notti, p.ospiti_attesi, q(p.stato), n(c.lordo), n(c.portale), n(c.ced), n(c.spese), n(c.tassaMia), n(p.stato === 'annullata' ? 0 : c.netto), n(p.tassa_soggiorno), q(TASSA[p.tassa_stato] || '')].join(';'));
+    }
+    righe.push('', ['Data', 'Tipo', 'Ospite', 'Descrizione', 'Importo'].join(';'));
+    for (const c of S.costi) righe.push([c.giorno, q(CAT[c.categoria]), q(S.pren.find((p) => p.id === c.prenotazione_id)?.titolare || 'generale'), q(c.descrizione), n(c.importo)].join(';'));
+    blob = new Blob(['﻿' + righe.join('\n')], { type: 'text/csv;charset=utf-8' }); nome = `beeblu-conti-${oggi}.csv`;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function pagaScadenza(id) {
+  const x = S.scadenze.find((s) => s.id === id); if (!x) return;
+  const velo = document.createElement('div'); velo.className = 'velo';
+  const annuale = x.tipo === 'tassa_annuale';
+  velo.innerHTML = `<form class="pannello" role="dialog" aria-modal="true" aria-label="${esc(x.titolo)}">
+    <div class="testa-p"><h2>${annuale ? 'Dichiarazione inviata' : 'Pagamento fatto'}</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>
+    <p class="meta">${esc(x.titolo)}</p>
+    <div class="campi" style="margin-top:12px">
+      <div class="campo"><label for="s-data">Data</label><input id="s-data" name="data" type="date" value="${oggiISO()}" required></div>
+      ${annuale ? '' : campoEuro('s-imp', 'importo', 'Importo versato (€)', x.dovuto, 'required')}
+      <div class="campo pieno"><label for="s-note">Note</label><input id="s-note" name="note" value="${esc(x.note)}" placeholder="Es. numero ricevuta"></div>
+    </div>
+    <p class="meta" id="s-avviso"></p>
+    <div class="azioni-p"><button class="btn" type="submit">Salva</button></div>
+  </form>`;
+  document.body.appendChild(velo);
+  const f = velo.querySelector('form');
+  velo.addEventListener('click', (e) => { if (e.target === velo || e.target.closest('[data-chiudi]')) velo.remove(); });
+  f.addEventListener('input', () => {
+    if (annuale) return;
+    const v = leggiEuro(f.importo.value);
+    f.querySelector('#s-avviso').textContent = Number.isNaN(v) ? 'Importo non valido.' : v != null && Math.abs(v - Number(x.dovuto)) > 0.009 ? `Attenzione: il totale calcolato è ${eur(x.dovuto)}.` : '';
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const imp = annuale ? null : leggiEuro(f.importo.value);
+    if (!annuale && (imp == null || Number.isNaN(imp) || imp < 0)) return toast('Scrivi un importo valido');
+    const { error } = await sb.from('scadenze').update({ pagata_il: f.data.value, importo_pagato: imp, note: f.note.value || null }).eq('id', id);
+    if (error) return toast('Errore: ' + error.message);
+    velo.remove(); await aggiorna(); toast('Segnata');
+  });
+}
+function nuovaScadenza() {
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = `<form class="pannello" role="dialog" aria-modal="true" aria-label="Nuova scadenza">
+    <div class="testa-p"><h2>Nuova scadenza</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="campi" style="margin-top:12px">
+      <div class="campo pieno"><label for="n-tit">Cosa</label><input id="n-tit" name="titolo" required placeholder="Es. Rinnovo assicurazione casa"></div>
+      <div class="campo"><label for="n-data">Entro il</label><input id="n-data" name="scadenza" type="date" required></div>
+      <div class="campo"><label for="n-note">Note</label><input id="n-note" name="note" placeholder="Importo, dove pagare…"></div>
+    </div>
+    <div class="azioni-p"><button class="btn" type="submit">Aggiungi</button></div>
+  </form>`;
+  document.body.appendChild(velo);
+  velo.addEventListener('click', (e) => { if (e.target === velo || e.target.closest('[data-chiudi]')) velo.remove(); });
+  velo.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    const { error } = await sb.from('scadenze').insert({ tipo: 'altro', titolo: f.titolo.value, scadenza: f.scadenza.value, note: f.note.value || null });
+    if (error) return toast('Errore: ' + error.message);
+    velo.remove(); await aggiorna(); toast('Scadenza aggiunta');
+  });
+}
+
 function vistaAvvisi() {
   return `<section class="sez"><div class="titolo-sez"><h2>Avvisi</h2></div>
     <div class="lista">${S.controlli.length ? S.controlli.map((k) => `<div class="avviso">⚠️ <span>${esc(k.messaggio)}<br><small>${ora(k.creato_il)}</small></span><button class="btn piccolo chiaro" data-risolvi="${esc(k.chiave)}">Risolto</button></div>`).join('') : '<p class="vuoto-txt">Nessun avviso aperto. Tutto in ordine 🐝</p>'}</div></section>`;
@@ -315,12 +560,13 @@ function vistaPersone() {
 
 function render() {
   const nAvvisi = S.controlli.length;
-  const viste = { home: vistaHome, pren: vistaPren, costi: vistaCosti, avvisi: vistaAvvisi, persone: vistaPersone };
+  const viste = { home: vistaHome, pren: vistaPren, cal: vistaCalendario, scad: vistaScadenze, costi: vistaCosti, avvisi: vistaAvvisi, persone: vistaPersone, storico: vistaStorico };
+  if (S.vista === 'cal') caricaCalendario(S.calMese);
   app.innerHTML = `
-  <header class="top"><span class="logo-m" aria-hidden="true"></span><h1>Gestionale</h1>${proprietaria() ? `<button class="btn piccolo vuoto" data-vista="persone" aria-label="Persone">👥</button>` : ''}<button class="btn piccolo vuoto" id="ricarica" aria-label="Aggiorna">↻</button><button class="btn piccolo vuoto" id="esci">Esci</button></header>
+  <header class="top"><span class="logo-m" aria-hidden="true"></span><h1>Gestionale</h1><button class="btn piccolo vuoto" data-vista="avvisi" aria-label="Avvisi">🔔${nAvvisi ? ` <span class="badge">${nAvvisi}</span>` : ''}</button><button class="btn piccolo vuoto" id="menu" aria-label="Menu">☰</button></header>
   <main>${viste[S.vista]()}</main>
   <nav class="tab" aria-label="Sezioni">
-    ${[['home', 'Panoramica'], ['pren', 'Prenotazioni'], ['costi', 'Costi'], ['avvisi', 'Avvisi']].map(([k, t]) => `<button data-vista="${k}" ${S.vista === k ? 'aria-current="page"' : ''}>${ICONE[k]}<span>${t}${k === 'avvisi' && nAvvisi ? `<span class="badge">${nAvvisi}</span>` : ''}</span></button>`).join('')}
+    ${[['home', 'Home'], ['pren', 'Prenotazioni'], ['cal', 'Calendario'], ['scad', 'Scadenze'], ['costi', 'Costi']].map(([k, t]) => { const n = k === 'scad' ? S.scadenze.filter((x) => !x.pagata_il && x.giorni_mancanti <= 14).length : 0; return `<button data-vista="${k}" ${S.vista === k ? 'aria-current="page"' : ''}>${ICONE[k]}<span>${t}${n ? ` <span class="badge">${n}</span>` : ''}</span></button>`; }).join('')}
   </nav>`;
 }
 
@@ -349,12 +595,13 @@ function apri(id) {
     </div>
     <form class="blocco" id="f-importi"><h4>Importi</h4>
       <div class="campi">
-        <div class="campo"><label for="i-lordo">Incasso lordo (€)</label><input id="i-lordo" name="importo_lordo" type="number" step="0.01" inputmode="decimal" value="${p.importo_lordo ?? ''}"></div>
-        <div class="campo"><label for="i-port">Commissioni (€)</label><input id="i-port" name="costo_portale" type="number" step="0.01" inputmode="decimal" value="${p.costo_portale ?? ''}"></div>
-        <div class="campo"><label for="i-tassa">Tassa di soggiorno (€)</label><input id="i-tassa" name="tassa_soggiorno" type="number" step="0.01" inputmode="decimal" value="${p.tassa_soggiorno ?? ''}"></div>
+        ${campoEuro('i-lordo', 'importo_lordo', 'Incasso lordo (€)', p.importo_lordo)}
+        ${campoEuro('i-port', 'costo_portale', 'Commissioni (€)', p.costo_portale)}
+        ${campoEuro('i-tassa', 'tassa_soggiorno', 'Tassa di soggiorno (€)', p.tassa_soggiorno)}
         <div class="campo"><label for="i-ts">Stato tassa</label><select id="i-ts" name="tassa_stato">${Object.entries(TASSA).map(([k, t]) => `<option value="${k}" ${p.tassa_stato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         <div class="campo pieno"><label for="i-note">Note</label><input id="i-note" name="note" value="${esc(p.note)}"></div>
       </div>
+      <p class="meta" id="i-anteprima" aria-live="polite"></p>
       <div class="azioni-p"><button class="btn piccolo" type="submit">Salva importi</button></div>
     </form>
     <div class="blocco"><h4>Pulizie e spese</h4>
@@ -381,12 +628,30 @@ function apri(id) {
   velo.querySelector('#f-importi').addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    const n = (k) => fd.get(k) === '' ? null : Number(fd.get(k));
-    const { error } = await sb.from('prenotazioni').update({ importo_lordo: n('importo_lordo'), costo_portale: n('costo_portale'), tassa_soggiorno: n('tassa_soggiorno'), tassa_stato: fd.get('tassa_stato'), note: fd.get('note') || null, importi_manuali: true }).eq('id', p.id);
+    const v = { importo_lordo: leggiEuro(fd.get('importo_lordo')), costo_portale: leggiEuro(fd.get('costo_portale')), tassa_soggiorno: leggiEuro(fd.get('tassa_soggiorno')) };
+    const errore = controllaImporti(v);
+    if (errore) return toast(errore);
+    const { error } = await sb.from('prenotazioni').update({ ...v, tassa_stato: fd.get('tassa_stato'), note: fd.get('note') || null, importi_manuali: true }).eq('id', p.id);
     if (error) return toast('Errore: ' + error.message);
     await aggiorna(); toast('Salvato'); chiudi(); apri(p.id);
   });
+  const fi = velo.querySelector('#f-importi');
+  fi.addEventListener('input', () => {
+    const v = { importo_lordo: leggiEuro(fi.importo_lordo.value), costo_portale: leggiEuro(fi.costo_portale.value), tassa_soggiorno: leggiEuro(fi.tassa_soggiorno.value) };
+    const errore = controllaImporti(v);
+    const prova = { ...p, ...v, tassa_stato: fi.tassa_stato.value };
+    fi.querySelector('#i-anteprima').innerHTML = errore ? `<b class="neg">${esc(errore)}</b>` : `Con questi numeri il netto diventa <b>${eur(conti(prova).netto)}</b> (ora ${eur(conti(p).netto)}).`;
+  });
   velo.querySelector('[data-chiudi]').focus();
+}
+function controllaImporti(v) {
+  for (const [k, t] of [['importo_lordo', 'L\'incasso'], ['costo_portale', 'La commissione'], ['tassa_soggiorno', 'La tassa']]) {
+    if (Number.isNaN(v[k])) return `${t} non è un numero valido.`;
+    if (v[k] != null && v[k] < 0) return `${t} non può essere negativa.`;
+    if (v[k] != null && v[k] > 50000) return `${t} sembra troppo alta: controlla le cifre.`;
+  }
+  if (v.importo_lordo != null && v.costo_portale != null && v.costo_portale > v.importo_lordo) return 'La commissione non può superare l\'incasso.';
+  return '';
 }
 
 function nuovoCosto(prenId) {
@@ -397,7 +662,7 @@ function nuovoCosto(prenId) {
     <div class="testa-p"><h2>Nuova spesa</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>
     <div class="campi" style="margin-top:12px">
       <div class="campo"><label for="c-cat">Tipo</label><select id="c-cat" name="categoria">${Object.entries(CAT).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>
-      <div class="campo"><label for="c-imp">Importo (€)</label><input id="c-imp" name="importo" type="number" step="0.01" min="0" inputmode="decimal" required></div>
+      ${campoEuro('c-imp', 'importo', 'Importo (€)', null, 'required placeholder="Es. 27,50"')}
       <div class="campo"><label for="c-g">Data</label><input id="c-g" name="giorno" type="date" value="${oggiISO()}" required></div>
       <div class="campo"><label for="c-p">Ospite</label><select id="c-p" name="prenotazione_id"><option value="">Spesa generale</option>${opzioni}</select></div>
       <div class="campo pieno"><label for="c-d">Descrizione</label><input id="c-d" name="descrizione" placeholder="Es. lenzuola, detersivi, idraulico"></div>
@@ -410,7 +675,10 @@ function nuovoCosto(prenId) {
   velo.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    await salvaCosto({ categoria: fd.get('categoria'), importo: Number(fd.get('importo')), giorno: fd.get('giorno'), prenotazione_id: fd.get('prenotazione_id') || null, descrizione: fd.get('descrizione') || null });
+    const importo = leggiEuro(fd.get('importo'));
+    if (importo == null || Number.isNaN(importo) || importo <= 0) return toast('Scrivi un importo valido, es. 27,50');
+    if (importo > 5000 && !confirm(`Confermi una spesa di ${eur(importo)}?`)) return;
+    await salvaCosto({ categoria: fd.get('categoria'), importo, giorno: fd.get('giorno'), prenotazione_id: fd.get('prenotazione_id') || null, descrizione: fd.get('descrizione') || null });
     chiudi();
   });
   velo.querySelector('#c-imp').focus();
@@ -445,6 +713,14 @@ document.addEventListener('click', async (e) => {
   else if (t.dataset.risolvi) { const { error } = await sb.from('controlli').update({ risolto_il: new Date().toISOString() }).eq('chiave', t.dataset.risolvi); if (error) return toast('Errore: ' + error.message); await aggiorna(); }
   else if (t.dataset.copiaInvito) { try { await navigator.clipboard.writeText(t.dataset.copiaInvito); toast('Invito copiato'); } catch { prompt('Copia l\'invito', t.dataset.copiaInvito); } }
   else if (t.dataset.rimuovi) { if (!confirm(`Togliere l'accesso a ${t.dataset.rimuovi}?`)) return; const { error } = await sb.from('amministratori').delete().eq('email', t.dataset.rimuovi); if (error) return toast('Errore: ' + error.message); await aggiorna(); toast('Accesso tolto'); }
+  else if (t.dataset.calMese) { const [y, m] = S.calMese.split('-').map(Number); const d = new Date(y, m - 1 + Number(t.dataset.calMese), 15); S.calMese = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); }
+  else if (t.dataset.scadPaga) pagaScadenza(t.dataset.scadPaga);
+  else if (t.dataset.scadNuova !== undefined) nuovaScadenza();
+  else if (t.dataset.scadRiapri) { if (!confirm('Rimettere questa scadenza tra quelle da fare?')) return; const { error } = await sb.from('scadenze').update({ pagata_il: null, importo_pagato: null }).eq('id', t.dataset.scadRiapri); if (error) return toast('Errore: ' + error.message); await aggiorna(); }
+  else if (t.dataset.scadElimina) { if (!confirm('Eliminare questa scadenza?')) return; const { error } = await sb.from('scadenze').delete().eq('id', t.dataset.scadElimina); if (error) return toast('Errore: ' + error.message); await aggiorna(); }
+  else if (t.dataset.ripristina) { if (!confirm('Rimettere i dati com\'erano prima di questa modifica?')) return; const { error } = await sb.rpc('ripristina', { p_storico_id: Number(t.dataset.ripristina) }); if (error) return toast('Errore: ' + error.message); await aggiorna(); await caricaStorico(); render(); toast('Ripristinato'); }
+  else if (t.dataset.scarica) scarica(t.dataset.scarica);
+  else if (t.id === 'menu') apriMenu();
   else if (t.id === 'ricarica') { await aggiorna(); toast('Aggiornato'); }
   else if (t.id === 'esci') { await sb.auth.signOut(); login(); }
 });
