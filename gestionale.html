@@ -454,7 +454,7 @@ function login(msg = '', errore = false) {
   document.getElementById('primo').addEventListener('click', async () => {
     if (!f.reportValidity()) return;
     const { data, error } = await sb.auth.signUp({ ...val(), options: { emailRedirectTo: location.origin + '/gestionale' } });
-    if (error) return login(error.message, true);
+    if (error) return login(/database|saving/i.test(error.message) ? 'Questa email non è autorizzata.' : error.message, true);
     if (data.session) return avvia();
     login('Ti ho mandato un\'email: apri il link di conferma, poi torna qui ed entra con email e password.');
   });
