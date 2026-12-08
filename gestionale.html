@@ -24,7 +24,7 @@ body.bloccato { position: fixed; left: 0; right: 0; overflow: hidden; }
 tr[data-modifica] { cursor: pointer; }
 .solo-tel { display: block; } .solo-pc { display: none; }
 @media (min-width: 700px) { .solo-tel { display: none; } .solo-pc { display: block; } }
-.voce { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 0; cursor: pointer; }
+.voce { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 18px 0; cursor: pointer; border-radius: 0; }
 .voce:active { background: var(--hover); }
 .voce .r1 { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .voce .r1 b { font-weight: 600; font-size: 16px; }
@@ -50,10 +50,10 @@ h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 .icona:hover { background: var(--hover); }
 
 /* sezioni */
-.pag { padding: 24px var(--g) 0; }
+.pag { padding: 32px var(--g) 0; }
 .pag h1 { font-size: 28px; margin-bottom: 4px; }
 .sotto { color: var(--muted); margin: 0 0 20px; }
-.sez-t { display: flex; align-items: center; gap: 10px; margin: 28px 0 10px; }
+.sez-t { display: flex; align-items: center; gap: 10px; margin: 40px 0 12px; }
 .sez-t h2 { font-size: 18px; }
 .sez-t .dx { margin-left: auto; }
 
@@ -66,7 +66,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 
 /* liste stile Airbnb */
 .lista { border-top: 1px solid var(--line); }
-.riga { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; cursor: pointer; }
+.riga { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; cursor: pointer; }
 .riga:hover { background: var(--hover); }
 .riga .t { flex: 1; min-width: 0; }
 .riga .t b { display: block; font-weight: 600; }
@@ -145,11 +145,17 @@ tfoot .fisso { background: var(--hover); }
 .passi .ic.ok { background: var(--ok); border-color: var(--ok); }
 .passi .ic.err { background: var(--err); border-color: var(--err); }
 .passi small { display: block; color: var(--muted); font-size: 13px; }
-.campo { display: grid; gap: 6px; margin-top: 14px; }
+.campo { display: grid; gap: 8px; margin-top: 18px; }
+.campo label { display: flex; align-items: center; gap: 7px; }
+.ic-l { display: inline-flex; width: 18px; height: 18px; color: var(--muted); }
+.ic-l svg, .mini svg { width: 100%; height: 100%; }
+.mini { display: inline-flex; width: 14px; height: 14px; color: var(--soft); vertical-align: -2px; margin-right: 3px; }
+.maniglia { width: 36px; height: 5px; border-radius: 3px; background: var(--line2); margin: 4px auto 6px; }
+@media (min-width: 700px) { .maniglia { display: none; } }
 .campo label { font-size: 13px; font-weight: 600; }
 .campo input, .campo select { width: 100%; border: 1px solid var(--line2); border-radius: 8px; padding: 12px; font-size: 16px; background: #fff; }
 .campo input:focus, .campo select:focus { outline: none; border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
-.due { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.due { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .azioni { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
 
 /* calendario */
@@ -177,6 +183,38 @@ tfoot .fisso { background: var(--hover); }
 .login .txt-btn { display: block; margin-top: 16px; }
 .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--fg); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; z-index: 50; }
 @media (min-width: 760px) { .pag h1 { font-size: 32px; } .numeri b { font-size: 24px; } }
+
+/* movimento: morbido e veloce */
+:root { --molla: cubic-bezier(.2, .9, .25, 1); }
+@keyframes velo-in { from { opacity: 0; } }
+@keyframes velo-out { to { opacity: 0; } }
+@keyframes sale { from { transform: translateY(100%); } }
+@keyframes scende { to { transform: translateY(100%); } }
+@keyframes compare { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+@keyframes lampeggia { 0%, 35% { background: #EAF6EA; } 100% { background: transparent; } }
+.velo { animation: velo-in .22s ease-out; }
+.velo .foglio { animation: sale .36s var(--molla); }
+.velo.esce { animation: velo-out .22s ease-in forwards; pointer-events: none; }
+.velo.esce .foglio { animation: scende .24s ease-in forwards; }
+@media (min-width: 700px) { .velo .foglio { animation: compare .26s var(--molla); } .velo.esce .foglio { animation: velo-out .18s ease-in forwards; } }
+main.entra { animation: entra .32s var(--molla); }
+.toast { animation: toast-in .28s var(--molla); }
+.voce.lampeggia, tr.lampeggia td { animation: lampeggia 1.6s ease-out; }
+.btn, .chip, .icona, .riga, .voce, .x, .txt-btn, .mese button, .g { transition: transform .14s ease, background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease; }
+.btn:active, .chip:active, .icona:active, .x:active, .mese button:active { transform: scale(.95); }
+.voce:active, .riga:active { transform: scale(.985); background: var(--hover); }
+.btn:hover { opacity: .9; }
+.btn[disabled] { opacity: .55; cursor: default; }
+.nav svg { transition: transform .2s var(--molla); }
+.nav button { transition: color .18s ease; }
+.nav button:active svg { transform: scale(.85); }
+.nav button[aria-current="page"] svg { transform: translateY(-2px); }
+.campo input, .campo select { transition: border-color .15s ease, box-shadow .15s ease; }
+.g:active { transform: scale(.96); }
+#m-netto { transition: color .2s ease; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -188,6 +226,7 @@ const sb = createClient('https://alumoatfcmeosoncyukx.supabase.co', 'sb_publisha
 const app = document.getElementById('app');
 
 // ---------- utilità
+const proprietaria = () => S.persone.some((x) => x.ruolo === 'proprietaria' && x.email.toLowerCase() === S.io);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const eur = (n) => (Number(n) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
 const eur0 = (n) => (Number(n) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
@@ -211,12 +250,14 @@ function leggiEuro(v) {
 // Fogli dal basso: blocca lo scorrimento della pagina sotto, così lo schermo non si muove.
 let scrollSalvato = 0;
 function mostra(velo) {
-  if (!document.querySelector('.velo')) { scrollSalvato = scrollY; document.body.style.top = `-${scrollSalvato}px`; document.body.classList.add('bloccato'); }
+  if (!document.body.classList.contains('bloccato')) { scrollSalvato = scrollY; document.body.style.top = `-${scrollSalvato}px`; document.body.classList.add('bloccato'); }
   document.body.appendChild(velo);
 }
 function chiudiVelo(velo) {
-  velo?.remove();
-  if (!document.querySelector('.velo')) { document.body.classList.remove('bloccato'); document.body.style.top = ''; scrollTo(0, scrollSalvato); }
+  if (!velo || velo.classList.contains('esce')) return;
+  velo.classList.add('esce');
+  const fine = () => { velo.remove(); if (!document.querySelector('.velo')) { document.body.classList.remove('bloccato'); document.body.style.top = ''; scrollTo(0, scrollSalvato); } };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) fine(); else setTimeout(fine, 230);
 }
 function toast(t) {
   document.querySelector('.toast')?.remove();
@@ -228,6 +269,16 @@ const CANALE = { airbnb: 'Airbnb', booking: 'Booking', diretta: 'Diretta', altro
 const CAT = { pulizie: 'Pulizie', biancheria: 'Biancheria', rimborso: 'Rimborso', bollo: 'Marca da bollo', consumabili: 'Consumabili', manutenzione: 'Manutenzione', altro: 'Altro' };
 const TASSA = { incassata: 'Incassata', da_incassare: 'Da incassare', portale: 'Versa Airbnb', a_carico_mio: 'Pagata da me' };
 const ALTRE = ['rimborso', 'bollo', 'consumabili', 'manutenzione', 'altro'];
+const ICO = {
+  incasso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M16 15h2"/></svg>',
+  commissione: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+  pulizie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>',
+  biancheria: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7M21 18v-5a3 3 0 0 0-3-3h-7v8M3 14h18"/><circle cx="7" cy="10.5" r="1.8"/></svg>',
+  tassa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
+  stato: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.8 2.8L16 9.5"/></svg>',
+  altre: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>',
+  nota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>',
+};
 const ICONE = {
   oggi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   pren: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg>',
@@ -278,28 +329,37 @@ function checkin(p) {
 }
 
 // ---------- dati
+const BASE = 'id,canale,codice_canale,titolare,email,telefono,data_arrivo,notti,ospiti_attesi,stato,note,lingua';
 async function carica() {
-  const [p, c, o, i, k, imp, adm, me, sc, ev] = await Promise.all([
-    sb.from('prenotazioni').select('id,canale,codice_canale,titolare,email,telefono,data_arrivo,notti,ospiti_attesi,stato,smoobu_id,importo_lordo,costo_portale,tassa_soggiorno,tassa_stato,importi_manuali,note,lingua').order('data_arrivo'),
-    sb.from('costi').select('*').order('giorno'),
+  const [adm, me, o, i, k, ev] = await Promise.all([
+    sb.from('amministratori').select('email,nome,ruolo,creato_il').order('creato_il'),
+    sb.auth.getUser(),
     sb.from('ospiti').select('id,prenotazione_id,creato_il'),
     sb.from('invii_alloggiati').select('id,prenotazione_id,modalita,schedine_valide,esito,creato_il').order('creato_il', { ascending: false }),
     sb.from('controlli').select('*').is('risolto_il', null).order('creato_il', { ascending: false }),
-    sb.from('impostazioni').select('valore').eq('chiave', 'contabilita').maybeSingle(),
-    sb.from('amministratori').select('email,nome,ruolo,creato_il').order('creato_il'),
-    sb.auth.getUser(),
-    sb.from('v_scadenze').select('*').order('scadenza'),
     sb.from('eventi').select('*').gte('inizio', piu(oggiISO(), -120)).order('inizio'),
   ]);
-  const err = [p, c, o, i].find((r) => r.error);
-  if (err) throw err.error;
-  S.pren = p.data; S.costi = c.data; S.ospiti = o.data; S.invii = i.data; S.controlli = k.data || [];
-  if (imp.data?.valore) S.par = imp.data.valore;
   S.persone = adm.data || []; S.io = (me.data?.user?.email || '').toLowerCase();
-  S.scadenze = sc.data || []; S.eventi = ev.data || [];
+  S.ospiti = o.data || []; S.invii = i.data || []; S.controlli = k.data || []; S.eventi = ev.data || [];
+  if (proprietaria()) {
+    const [p, c, imp, sc] = await Promise.all([
+      sb.from('prenotazioni').select(BASE + ',smoobu_id,importo_lordo,costo_portale,tassa_soggiorno,tassa_stato,importi_manuali').order('data_arrivo'),
+      sb.from('costi').select('*').order('giorno'),
+      sb.from('impostazioni').select('valore').eq('chiave', 'contabilita').maybeSingle(),
+      sb.from('v_scadenze').select('*').order('scadenza'),
+    ]);
+    if (p.error) throw p.error;
+    S.pren = p.data; S.costi = c.data || []; S.scadenze = sc.data || [];
+    if (imp.data?.valore) S.par = imp.data.valore;
+  } else {
+    // Collaboratori: solo date, nomi e check-in. Nessun importo.
+    let p = await sb.from('v_prenotazioni_base').select(BASE).order('data_arrivo');
+    if (p.error) p = await sb.from('prenotazioni').select(BASE).order('data_arrivo');
+    if (p.error) throw p.error;
+    S.pren = p.data; S.costi = []; S.scadenze = [];
+  }
 }
 async function aggiorna() { try { await carica(); render(); } catch (e) { toast('Errore: ' + (e.message || e)); } }
-const proprietaria = () => S.persone.some((x) => x.ruolo === 'proprietaria' && x.email.toLowerCase() === S.io);
 
 // ---------- OGGI
 function vistaOggi() {
@@ -311,13 +371,14 @@ function vistaOggi() {
   const costi = (tot.portale || 0) + (tot.ced || 0) + (tot.pulizie || 0) + (tot.biancheria || 0) + (tot.altre || 0) + (tot.tassaMia || 0) + generali;
   const netto = (tot.lordo || 0) - costi;
 
+  const io = proprietaria();
   const daFare = [];
   for (const p of attive()) {
     const ci = checkin(p);
     if (ci.giorni >= 0 && ci.giorni <= 3 && !ci.osp) daFare.push({ t: `Check-in non fatto: ${p.titolare}`, s: `Arriva ${ci.giorni === 0 ? 'oggi' : ci.giorni === 1 ? 'domani' : gg(p.data_arrivo, { weekday: 'long', day: 'numeric', month: 'short' })}. Sollecitalo in chat.`, apri: p.id });
     if (ci.questura.cls === 'err' && partenza(p) >= piu(oggi, -3)) daFare.push({ t: `Questura: ${p.titolare}`, s: ci.questura.errore ? `Invio non riuscito: ${ci.questura.errore}` : 'Da registrare a mano su Alloggiati Web entro 24 ore.', apri: p.id });
-    if (p.tassa_stato === 'da_incassare' && Number(p.tassa_soggiorno) && p.data_arrivo <= oggi) daFare.push({ t: `Tassa da incassare: ${p.titolare}`, s: eur(p.tassa_soggiorno), apri: p.id });
-    if (partenza(p) <= oggi && partenza(p) >= piu(oggi, -10) && !costiDi(p, ['pulizie', 'biancheria']).length) daFare.push({ t: `Segna le pulizie di ${p.titolare}`, s: `Uscito ${gg(partenza(p))}: scrivi il costo nella tabella Prenotazioni.`, vista: 'pren' });
+    if (io && p.tassa_stato === 'da_incassare' && Number(p.tassa_soggiorno) && p.data_arrivo <= oggi) daFare.push({ t: `Tassa da incassare: ${p.titolare}`, s: eur(p.tassa_soggiorno), apri: p.id });
+    if (io && partenza(p) <= oggi && partenza(p) >= piu(oggi, -10) && !costiDi(p, ['pulizie', 'biancheria']).length) daFare.push({ t: `Segna le pulizie di ${p.titolare}`, s: `Uscito ${gg(partenza(p))}: scrivi il costo nella tabella Prenotazioni.`, vista: 'pren' });
   }
   for (const x of S.scadenze.filter((x) => !x.pagata_il && x.giorni_mancanti <= 30)) daFare.push({ t: x.titolo, s: `${x.giorni_mancanti < 0 ? 'Scaduta il' : 'Entro il'} ${gg(x.scadenza, { day: 'numeric', month: 'long' })}${Number(x.dovuto) ? ' · ' + eur(x.dovuto) : ''}`, vista: 'scad' });
   for (const k of S.controlli) daFare.push({ t: 'Avviso del sistema', s: k.messaggio, risolvi: k.chiave });
@@ -325,12 +386,12 @@ function vistaOggi() {
   const prossimi = attive().filter((p) => partenza(p) >= oggi && p.data_arrivo <= piu(oggi, 14));
   const riga = (x) => `<button class="riga" ${x.apri ? `data-apri="${x.apri}"` : x.vista ? `data-vista="${x.vista}"` : `data-risolvi="${esc(x.risolvi)}"`}><span class="t"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="freccia">${x.risolvi ? '<span class="txt-btn">Fatto</span>' : '›'}</span></button>`;
   return `<section class="pag">
-    <h1>Ciao${S.io.startsWith('arianna') ? ' Arianna' : ''}</h1>
+    <h1>Ciao${(() => { const n = S.persone.find((x) => x.email.toLowerCase() === S.io)?.nome || (S.io.startsWith('arianna') ? 'Arianna' : ''); return n ? ' ' + esc(n) : ''; })()}</h1>
     <p class="sotto">${new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-    <div class="sez-t" style="margin-top:0"><h2>Conti di ${esc(nomeMese(mese).split(' ')[0])}</h2>
+    ${io ? `<div class="sez-t" style="margin-top:0"><h2>Conti di ${esc(nomeMese(mese).split(' ')[0])}</h2>
       <span class="mese dx"><button data-mese="-1" aria-label="Mese precedente">‹</button><button data-mese="1" aria-label="Mese successivo">›</button></span></div>
     <div class="numeri"><div><span>Incassi</span><b>${eur0(tot.lordo)}</b></div><div><span>Costi e tasse</span><b>${eur0(costi)}</b></div><div><span>Netto</span><b class="${netto < 0 ? 'neg' : ''}">${eur0(netto)}</b></div></div>
-    <p class="nota">${delMese.length} prenotazioni con arrivo a ${esc(nomeMese(mese))}. Costi = commissioni, cedolare 21%, pulizie e spese. <button class="txt-btn" data-vista="pren">Vedi il dettaglio</button></p>
+    <p class="nota">${delMese.length} prenotazioni con arrivo a ${esc(nomeMese(mese))}. Costi = commissioni, cedolare 21%, pulizie e spese. <button class="txt-btn" data-vista="pren">Vedi il dettaglio</button></p>` : ''}
 
     <div class="sez-t"><h2>Da fare</h2></div>
     <div class="lista">${daFare.length ? daFare.map(riga).join('') : '<p class="vuoto">Niente da fare. Tutto in ordine.</p>'}</div>
@@ -370,11 +431,11 @@ function vistaPren() {
     ${righe.length ? `<div class="solo-tel"><div class="lista">${righe.map((p) => { const c = conti(p); const uscito = partenza(p) <= oggiISO() && !c.pulizie && !c.biancheria;
       return `<button class="voce" data-modifica="${p.id}"><span class="r1"><b>${esc(p.titolare)}</b><span class="netto ${c.netto < 0 ? 'neg' : ''}">${eur(c.netto)}</span></span>
         <span class="r2"><span>${gg(p.data_arrivo)} – ${gg(partenza(p))} · ${CANALE[p.canale] || p.canale}</span><span>netto</span></span>
-        <span class="r3"><span>Incasso <b>${num(c.lordo)}</b></span><span>Commissione <b>${num(c.portale)}</b></span>
-        ${c.pulizie ? `<span>Pulizie <b>${num(c.pulizie)}</b></span>` : uscito ? '<em>Pulizie da segnare</em>' : '<span>Pulizie —</span>'}
-        ${c.biancheria ? `<span>Biancheria <b>${num(c.biancheria)}</b></span>` : '<span>Biancheria —</span>'}
-        ${c.altre ? `<span>Altre <b>${num(c.altre)}</b></span>` : ''}
-        ${Number(p.tassa_soggiorno) && p.tassa_stato !== 'portale' ? (p.tassa_stato === 'da_incassare' ? `<em>Tassa ${num(p.tassa_soggiorno)} da incassare</em>` : `<span>Tassa <b>${num(p.tassa_soggiorno)}</b></span>`) : ''}</span></button>`; }).join('')}</div>
+        <span class="r3"><span><i class="mini">${ICO.incasso}</i>Incasso <b>${num(c.lordo)}</b></span><span><i class="mini">${ICO.commissione}</i>Commissione <b>${num(c.portale)}</b></span>
+        ${c.pulizie ? `<span><i class="mini">${ICO.pulizie}</i>Pulizie <b>${num(c.pulizie)}</b></span>` : uscito ? `<em><i class="mini" style="color:var(--warn)">${ICO.pulizie}</i>Pulizie da segnare</em>` : `<span><i class="mini">${ICO.pulizie}</i>Pulizie —</span>`}
+        ${c.biancheria ? `<span><i class="mini">${ICO.biancheria}</i>Biancheria <b>${num(c.biancheria)}</b></span>` : `<span><i class="mini">${ICO.biancheria}</i>Biancheria —</span>`}
+        ${c.altre ? `<span><i class="mini">${ICO.altre}</i>Altre <b>${num(c.altre)}</b></span>` : ''}
+        ${Number(p.tassa_soggiorno) && p.tassa_stato !== 'portale' ? (p.tassa_stato === 'da_incassare' ? `<em><i class="mini" style="color:var(--warn)">${ICO.tassa}</i>Tassa ${num(p.tassa_soggiorno)} da incassare</em>` : `<span><i class="mini">${ICO.tassa}</i>Tassa <b>${num(p.tassa_soggiorno)}</b></span>`) : ''}</span></button>`; }).join('')}</div>
       <div class="numeri" style="margin-top:16px"><div><span>Incassi</span><b>${eur0(tot.lordo)}</b></div><div><span>Costi e tasse</span><b>${eur0(tot.lordo - tot.netto)}</b></div><div><span>Netto</span><b class="${tot.netto < 0 ? 'neg' : ''}">${eur0(tot.netto)}</b></div></div></div>
     <div class="solo-pc"><div class="tab-wrap"><table>
       <thead><tr><th class="fisso">Ospite</th><th class="n">Incasso</th><th class="n">Commissione</th><th class="n">Pulizie</th><th class="n">Biancheria</th><th class="n">Altre spese</th><th class="n">Cedolare 21%</th><th class="n">Netto</th><th class="n">Tassa sogg.</th><th>Tassa</th><th>Check-in</th></tr></thead>
@@ -446,10 +507,10 @@ async function caricaCalendario(mese) {
 
 // ---------- MENU e pagine secondarie
 function vistaMenu() {
-  const voci = [['scad', 'Scadenze', 'Tassa di soggiorno e altre scadenze', S.scadenze.filter((x) => !x.pagata_il && x.giorni_mancanti <= 14).length],
+  const voci = !proprietaria() ? [['esci', 'Esci', '']] : [['scad', 'Scadenze', 'Tassa di soggiorno e altre scadenze', S.scadenze.filter((x) => !x.pagata_il && x.giorni_mancanti <= 14).length],
     ['spese', 'Spese generali', 'Spese non legate a un ospite'],
     ['storico', 'Storico e backup', 'Annulla una modifica, scarica i dati'],
-    ...(proprietaria() ? [['persone', 'Persone', 'Chi può entrare nel gestionale']] : []),
+    ['persone', 'Persone', 'Chi può entrare nel gestionale'],
     ['esci', 'Esci', '']];
   return `<section class="pag"><h1>Menu</h1><p class="sotto">${esc(S.io)}</p>
     <div class="lista">${voci.map(([k, t, s, n]) => `<button class="riga" data-menu="${k}"><span class="t"><b>${t}${n ? ` <span class="st err" style="font-weight:600"> ${n} in scadenza</span>` : ''}</b>${s ? `<small>${s}</small>` : ''}</span><span class="freccia">›</span></button>`).join('')}</div></section>`;
@@ -523,16 +584,18 @@ function vistaPersone() {
 // ---------- render
 function render() {
   const stessa = S.ultimaVista === S.vista; const y = scrollY; const sl = document.querySelector('.tab-wrap')?.scrollLeft || 0; S.ultimaVista = S.vista;
+  if (!proprietaria() && ['pren', 'scad', 'spese', 'storico', 'persone'].includes(S.vista)) S.vista = 'oggi';
   const viste = { oggi: vistaOggi, pren: vistaPren, checkin: vistaCheckin, cal: vistaCalendario, menu: vistaMenu, scad: vistaScadenze, spese: vistaSpese, storico: vistaStorico, persone: vistaPersone };
   const tab = ['scad', 'spese', 'storico', 'persone'].includes(S.vista) ? 'menu' : S.vista;
   const urgenti = S.scadenze.some((x) => !x.pagata_il && x.giorni_mancanti <= 14);
   const ciProblemi = attive().some((p) => { const c = checkin(p); return (c.online.cls === 'err' && c.giorni >= 0) || c.questura.cls === 'err'; });
   app.innerHTML = `
   <header class="top"><span class="logo-m" aria-hidden="true"></span><strong>Bee&amp;blu</strong><button class="icona" id="ricarica" aria-label="Aggiorna">↻</button></header>
-  <main>${viste[S.vista]()}</main>
-  <nav class="nav" aria-label="Sezioni">${[['oggi', 'Oggi'], ['pren', 'Prenotazioni'], ['checkin', 'Check-in'], ['cal', 'Calendario'], ['menu', 'Menu']].map(([k, t]) => `<button data-vista="${k}" ${tab === k ? 'aria-current="page"' : ''}><span>${ICONE[k]}${(k === 'menu' && urgenti) || (k === 'checkin' && ciProblemi) ? '<i class="pallino-n"></i>' : ''}</span>${t}</button>`).join('')}</nav>`;
+  <main class="${stessa ? '' : 'entra'}">${viste[S.vista]()}</main>
+  <nav class="nav" aria-label="Sezioni">${[['oggi', 'Oggi'], ...(proprietaria() ? [['pren', 'Prenotazioni']] : []), ['checkin', 'Check-in'], ['cal', 'Calendario'], ['menu', 'Menu']].map(([k, t]) => `<button data-vista="${k}" ${tab === k ? 'aria-current="page"' : ''}><span>${ICONE[k]}${(k === 'menu' && urgenti) || (k === 'checkin' && ciProblemi) ? '<i class="pallino-n"></i>' : ''}</span>${t}</button>`).join('')}</nav>`;
   if (stessa && !document.body.classList.contains('bloccato')) { scrollTo(0, y); const w = document.querySelector('.tab-wrap'); if (w) w.scrollLeft = sl; }
-  if (S.vista === 'cal') caricaCalendario(S.calMese);
+  if (S.flash) { document.querySelectorAll(`[data-modifica="${S.flash}"]`).forEach((el) => el.classList.add('lampeggia')); S.flash = null; }
+  if (S.vista === 'cal' && proprietaria()) caricaCalendario(S.calMese);
 }
 
 // ---------- scheda dell'ospite
@@ -542,25 +605,25 @@ function apri(id) {
   const altre = costiDi(p, ALTRE);
   const velo = document.createElement('div'); velo.className = 'velo';
   velo.innerHTML = `<div class="foglio" role="dialog" aria-modal="true" aria-label="${esc(p.titolare)}">
-    <div class="foglio-t"><h2>${esc(p.titolare)}</h2><button class="x" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="maniglia" aria-hidden="true"></div><div class="foglio-t"><h2>${esc(p.titolare)}</h2><button class="x" data-chiudi aria-label="Chiudi">×</button></div>
     <dl class="det">
       <dt>Date</dt><dd>${gg(p.data_arrivo, { weekday: 'short', day: 'numeric', month: 'short' })} – ${gg(partenza(p), { weekday: 'short', day: 'numeric', month: 'short' })} (${p.notti} ${p.notti === 1 ? 'notte' : 'notti'})</dd>
       <dt>Ospiti</dt><dd>${p.ospiti_attesi}</dd>
       <dt>Canale</dt><dd>${CANALE[p.canale] || p.canale} · ${esc(p.codice_canale)}</dd>
       ${p.telefono ? `<dt>Telefono</dt><dd><a href="tel:${esc(p.telefono)}">${esc(p.telefono)}</a></dd>` : ''}
-      <dt>Netto</dt><dd><b class="${c.netto < 0 ? 'neg' : ''}">${eur(c.netto)}</b></dd>
+      ${proprietaria() ? `<dt>Netto</dt><dd><b class="${c.netto < 0 ? 'neg' : ''}">${eur(c.netto)}</b></dd>` : ''}
     </dl>
     <ol class="passi">
       <li><span class="ic ${ci.online.cls === 'ok' ? 'ok' : ci.online.cls === 'err' ? 'err' : ''}">${ci.online.cls === 'ok' ? '✓' : ''}</span><span><b>Check-in online</b><small>${esc(ci.online.txt)}${ci.osp ? ` · ${ci.osp} di ${p.ospiti_attesi} ospiti registrati` : ''}${ci.online.quando ? ` · ${ora(ci.online.quando)}` : ''}</small></span></li>
       <li><span class="ic ${ci.questura.cls === 'ok' ? 'ok' : ci.questura.cls === 'err' ? 'err' : ''}">${ci.questura.cls === 'ok' ? '✓' : ci.questura.cls === 'err' ? '!' : ''}</span><span><b>Schedine in Questura</b><small>${esc(ci.questura.txt)}${ci.questura.errore ? ` · ${esc(ci.questura.errore)}` : ''}</small></span></li>
     </ol>
     ${!ci.osp && p.stato !== 'annullata' ? `<div class="azioni"><button class="btn sec picc" data-copia="https://www.beeblu.it/?c=${esc(p.codice_canale)}#checkin">Copia il link del check-in</button></div>` : ''}
-    <div class="campo"><label>Altre spese (rimborsi, marca da bollo…)</label></div>
+    ${proprietaria() ? `<div class="campo"><label><i class="ic-l">${ICO.altre}</i>Altre spese (rimborsi, marca da bollo…)</label></div>
     <div class="lista" style="margin-top:6px">${altre.map((x) => `<div class="riga" style="cursor:default;padding:10px 0"><span class="t"><b>${esc(CAT[x.categoria])} · ${eur(x.importo)}</b>${x.descrizione ? `<small>${esc(x.descrizione)}</small>` : ''}</span><button class="x" data-elimina-costo="${x.id}" aria-label="Elimina">×</button></div>`).join('') || '<p class="vuoto" style="padding:8px 0">Nessuna.</p>'}</div>
     <form id="f-altra" class="due"><div class="campo"><label for="a-c">Tipo</label><select id="a-c" name="categoria">${ALTRE.map((k) => `<option value="${k}">${CAT[k]}</option>`).join('')}</select></div><div class="campo"><label for="a-i">Importo (€)</label><input id="a-i" name="importo" inputmode="decimal" placeholder="Es. 2,00" required></div>
       <div class="campo" style="grid-column:1/-1"><label for="a-d">Descrizione</label><input id="a-d" name="descrizione"></div>
-      <div class="azioni" style="grid-column:1/-1;margin-top:10px"><button class="btn sec picc" type="submit">Aggiungi spesa</button></div></form>
-    <div class="campo"><label for="i-note">Note</label><input id="i-note" value="${esc(p.note)}" placeholder="Solo per te"></div>
+      <div class="azioni" style="grid-column:1/-1;margin-top:10px"><button class="btn sec picc" type="submit">Aggiungi spesa</button></div></form>` : ''}
+    <div class="campo"><label for="i-note"><i class="ic-l">${ICO.nota}</i>Note</label><input id="i-note" value="${esc(p.note)}" placeholder="Solo per te"></div>
   </div>`;
   mostra(velo);
   const chiudi = () => chiudiVelo(velo);
@@ -569,7 +632,7 @@ function apri(id) {
     const cp = e.target.closest('[data-copia]');
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copia); toast('Link copiato'); } catch { prompt('Copia il link', cp.dataset.copia); } }
   });
-  velo.querySelector('#f-altra').addEventListener('submit', async (e) => {
+  velo.querySelector('#f-altra')?.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target; const importo = leggiEuro(f.importo.value);
     if (importo == null || Number.isNaN(importo) || importo <= 0) return toast('Scrivi un importo valido, es. 2,00');
     const { error } = await sb.from('costi').insert({ prenotazione_id: p.id, categoria: f.categoria.value, importo, descrizione: f.descrizione.value || null, giorno: partenza(p) });
@@ -577,7 +640,8 @@ function apri(id) {
     await aggiorna(); chiudi(); apri(p.id); toast('Spesa aggiunta');
   });
   velo.querySelector('#i-note').addEventListener('change', async (e) => {
-    const { error } = await sb.from('prenotazioni').update({ note: e.target.value || null }).eq('id', p.id);
+    let { error } = await sb.rpc('salva_nota', { p_id: p.id, p_nota: e.target.value });
+    if (error && proprietaria()) ({ error } = await sb.from('prenotazioni').update({ note: e.target.value || null }).eq('id', p.id));
     if (error) return toast('Errore: ' + error.message);
     p.note = e.target.value; toast('Nota salvata');
   });
@@ -590,17 +654,17 @@ function modifica(id) {
   const val = (v) => v ? num(v) : '';
   const velo = document.createElement('div'); velo.className = 'velo';
   velo.innerHTML = `<form class="foglio" role="dialog" aria-modal="true" aria-label="Costi di ${esc(p.titolare)}" novalidate>
-    <div class="foglio-t"><h2>${esc(p.titolare)}</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="maniglia" aria-hidden="true"></div><div class="foglio-t"><h2>${esc(p.titolare)}</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>
     <p class="nota" style="margin:6px 0 0">${gg(p.data_arrivo, { weekday: 'short', day: 'numeric', month: 'short' })} – ${gg(partenza(p), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ospiti_attesi} ospiti · ${CANALE[p.canale] || p.canale}</p>
     <div class="due">
-      <div class="campo importo"><label for="m-l">Incasso</label><input id="m-l" name="importo_lordo" inputmode="decimal" autocomplete="off" value="${val(p.importo_lordo)}"></div>
-      <div class="campo importo"><label for="m-c">Commissione</label><input id="m-c" name="costo_portale" inputmode="decimal" autocomplete="off" value="${val(p.costo_portale)}"></div>
-      <div class="campo importo"><label for="m-p">Pulizie</label><input id="m-p" name="pulizie" inputmode="decimal" autocomplete="off" value="${val(c.pulizie)}" placeholder="0"></div>
-      <div class="campo importo"><label for="m-b">Biancheria</label><input id="m-b" name="biancheria" inputmode="decimal" autocomplete="off" value="${val(c.biancheria)}" placeholder="0"></div>
-      <div class="campo importo"><label for="m-t">Tassa di soggiorno</label><input id="m-t" name="tassa_soggiorno" inputmode="decimal" autocomplete="off" value="${val(p.tassa_soggiorno)}" placeholder="0"></div>
-      <div class="campo"><label for="m-s">Stato della tassa</label><select id="m-s" name="tassa_stato">${Object.entries(TASSA).map(([k, t]) => `<option value="${k}" ${p.tassa_stato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="campo importo"><label for="m-l"><i class="ic-l">${ICO.incasso}</i>Incasso</label><input id="m-l" name="importo_lordo" inputmode="decimal" autocomplete="off" value="${val(p.importo_lordo)}"></div>
+      <div class="campo importo"><label for="m-c"><i class="ic-l">${ICO.commissione}</i>Commissione</label><input id="m-c" name="costo_portale" inputmode="decimal" autocomplete="off" value="${val(p.costo_portale)}"></div>
+      <div class="campo importo"><label for="m-p"><i class="ic-l">${ICO.pulizie}</i>Pulizie</label><input id="m-p" name="pulizie" inputmode="decimal" autocomplete="off" value="${val(c.pulizie)}" placeholder="0"></div>
+      <div class="campo importo"><label for="m-b"><i class="ic-l">${ICO.biancheria}</i>Biancheria</label><input id="m-b" name="biancheria" inputmode="decimal" autocomplete="off" value="${val(c.biancheria)}" placeholder="0"></div>
+      <div class="campo importo"><label for="m-t"><i class="ic-l">${ICO.tassa}</i>Tassa di soggiorno</label><input id="m-t" name="tassa_soggiorno" inputmode="decimal" autocomplete="off" value="${val(p.tassa_soggiorno)}" placeholder="0"></div>
+      <div class="campo"><label for="m-s"><i class="ic-l">${ICO.stato}</i>Stato della tassa</label><select id="m-s" name="tassa_stato">${Object.entries(TASSA).map(([k, t]) => `<option value="${k}" ${p.tassa_stato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     </div>
-    <p class="nota">Altre spese: ${c.altre ? eur(c.altre) : 'nessuna'} · <button type="button" class="txt-btn" data-dettagli>Aggiungi o vedi</button></p>
+    <p class="nota" style="display:flex;align-items:center;gap:7px;margin-top:18px"><i class="ic-l">${ICO.altre}</i>Altre spese: ${c.altre ? eur(c.altre) : 'nessuna'} · <button type="button" class="txt-btn" data-dettagli>Aggiungi o vedi</button></p>
     <div class="anteprima"><span>Netto</span><b id="m-netto">${eur(c.netto)}</b></div>
     <p class="nota" id="m-err" role="alert" style="color:var(--err)"></p>
     <div class="azioni"><button class="btn" type="submit" style="flex:1">Salva</button></div>
@@ -655,6 +719,7 @@ function modifica(id) {
         if (r.error) throw r.error;
       }
       await carica();
+      S.flash = p.id;
       chiudiVelo(velo);
       render();
       toast('Salvato');
@@ -668,7 +733,7 @@ function modifica(id) {
 // ---------- scadenze
 function foglio(titolo, html, invia) {
   const velo = document.createElement('div'); velo.className = 'velo';
-  velo.innerHTML = `<form class="foglio" role="dialog" aria-modal="true" aria-label="${esc(titolo)}"><div class="foglio-t"><h2>${esc(titolo)}</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>${html}<div class="azioni"><button class="btn" type="submit">Salva</button></div></form>`;
+  velo.innerHTML = `<form class="foglio" role="dialog" aria-modal="true" aria-label="${esc(titolo)}"><div class="maniglia" aria-hidden="true"></div><div class="foglio-t"><h2>${esc(titolo)}</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>${html}<div class="azioni"><button class="btn" type="submit">Salva</button></div></form>`;
   mostra(velo);
   velo.addEventListener('click', (e) => { if (e.target === velo || e.target.closest('[data-chiudi]')) chiudiVelo(velo); });
   velo.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault(); if (await invia(e.target) !== false) chiudiVelo(velo); });
@@ -719,7 +784,7 @@ function scarica(tipo) {
 
 // ---------- eventi
 document.addEventListener('click', (e) => {
-  const r = e.target.closest('[data-modifica]'); if (r && !document.querySelector('.velo')) modifica(r.dataset.modifica);
+  const r = e.target.closest('[data-modifica]'); if (r && !document.querySelector('.velo:not(.esce)')) modifica(r.dataset.modifica);
 });
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('button'); if (!t || t.closest('.foglio') || t.dataset.modifica) return;
@@ -758,7 +823,7 @@ document.addEventListener('click', async (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.matches('tr[data-modifica]')) modifica(e.target.dataset.modifica);
-  if (e.key === 'Escape') chiudiVelo(document.querySelector('.velo:last-of-type'));
+  if (e.key === 'Escape') chiudiVelo([...document.querySelectorAll('.velo:not(.esce)')].at(-1));
 });
 document.addEventListener('submit', async (e) => {
   if (e.target.id === 'f-invita') {
