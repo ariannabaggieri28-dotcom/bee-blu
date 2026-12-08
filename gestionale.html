@@ -19,6 +19,26 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
+button, a, tr[data-modifica] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body.bloccato { position: fixed; left: 0; right: 0; overflow: hidden; }
+tr[data-modifica] { cursor: pointer; }
+.solo-tel { display: block; } .solo-pc { display: none; }
+@media (min-width: 700px) { .solo-tel { display: none; } .solo-pc { display: block; } }
+.voce { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 0; cursor: pointer; }
+.voce:active { background: var(--hover); }
+.voce .r1 { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.voce .r1 b { font-weight: 600; font-size: 16px; }
+.voce .r1 .netto { font-weight: 600; font-size: 16px; white-space: nowrap; }
+.voce .r2 { display: flex; justify-content: space-between; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.voce .r3 { color: var(--fg); font-size: 13.5px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.voce .r3 span { color: var(--muted); }
+.voce .r3 em { font-style: normal; color: var(--warn); font-weight: 600; }
+tr[data-modifica]:hover td, tr[data-modifica]:active td { background: var(--hover); }
+.importo { position: relative; }
+.campo.importo input { padding-right: 34px; text-align: right; font-size: 18px; font-weight: 600; }
+.importo::after { content: "€"; position: absolute; right: 12px; bottom: 13px; color: var(--muted); font-size: 16px; pointer-events: none; }
+.anteprima { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 0; margin-top: 16px; border-top: 1px solid var(--line); }
+.anteprima b { font-size: 22px; }
 h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 .app { max-width: 1120px; margin: 0 auto; padding-bottom: 96px; }
 
@@ -112,7 +132,7 @@ tfoot .fisso { background: var(--hover); }
 
 /* foglio dal basso */
 .velo { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
-.foglio { background: #fff; width: min(560px, 100%); max-height: 90vh; overflow: auto; border-radius: 16px 16px 0 0; padding: 8px var(--g) calc(24px + env(safe-area-inset-bottom)); }
+.foglio { background: #fff; width: min(560px, 100%); max-height: 90vh; max-height: 90dvh; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: 16px 16px 0 0; padding: 8px var(--g) calc(24px + env(safe-area-inset-bottom)); }
 @media (min-width: 700px) { .velo { align-items: center; } .foglio { border-radius: 16px; } }
 .foglio-t { display: flex; align-items: center; gap: 8px; padding: 10px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; position: sticky; top: -8px; background: #fff; z-index: 1; }
 .foglio-t h2 { font-size: 18px; margin-right: auto; }
@@ -187,6 +207,16 @@ function leggiEuro(v) {
   else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
   const n = Number(t);
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+}
+// Fogli dal basso: blocca lo scorrimento della pagina sotto, così lo schermo non si muove.
+let scrollSalvato = 0;
+function mostra(velo) {
+  if (!document.querySelector('.velo')) { scrollSalvato = scrollY; document.body.style.top = `-${scrollSalvato}px`; document.body.classList.add('bloccato'); }
+  document.body.appendChild(velo);
+}
+function chiudiVelo(velo) {
+  velo?.remove();
+  if (!document.querySelector('.velo')) { document.body.classList.remove('bloccato'); document.body.style.top = ''; scrollTo(0, scrollSalvato); }
 }
 function toast(t) {
   document.querySelector('.toast')?.remove();
@@ -318,29 +348,39 @@ function vistaPren() {
     const c = conti(p);
     for (const k in tot) tot[k] += k === 'tassa' ? Number(p.tassa_soggiorno) || 0 : c[k];
     const ci = checkin(p);
-    return `<tr>
-      <td class="fisso"><button class="nome" data-apri="${p.id}">${esc(p.titolare)}<small>${gg(p.data_arrivo)} · ${p.notti} ${p.notti === 1 ? 'notte' : 'notti'} · ${CANALE[p.canale] || p.canale}</small></button></td>
-      <td class="n"><input class="cella" inputmode="decimal" aria-label="Incasso di ${esc(p.titolare)}" data-p="${p.id}" data-campo="importo_lordo" value="${num(p.importo_lordo)}"></td>
-      <td class="n"><input class="cella" inputmode="decimal" aria-label="Commissione di ${esc(p.titolare)}" data-p="${p.id}" data-campo="costo_portale" value="${num(p.costo_portale)}"></td>
-      <td class="n"><input class="cella" inputmode="decimal" aria-label="Pulizie di ${esc(p.titolare)}" data-p="${p.id}" data-cat="pulizie" value="${c.pulizie ? num(c.pulizie) : ''}" placeholder="—"></td>
-      <td class="n"><input class="cella" inputmode="decimal" aria-label="Biancheria di ${esc(p.titolare)}" data-p="${p.id}" data-cat="biancheria" value="${c.biancheria ? num(c.biancheria) : ''}" placeholder="—"></td>
-      <td class="n"><button class="link-cella" data-altre="${p.id}" aria-label="Altre spese di ${esc(p.titolare)}">${c.altre ? num(c.altre) : 'Aggiungi'}</button></td>
+    const vuoto = (v) => v ? num(v) : '<span style="color:var(--soft)">—</span>';
+    return `<tr data-modifica="${p.id}" tabindex="0" aria-label="Modifica i costi di ${esc(p.titolare)}">
+      <td class="fisso"><span class="nome">${esc(p.titolare)}<small>${gg(p.data_arrivo)} · ${p.notti} ${p.notti === 1 ? 'notte' : 'notti'} · ${CANALE[p.canale] || p.canale}</small></span></td>
+      <td class="n">${num(c.lordo)}</td>
+      <td class="n">${num(c.portale)}</td>
+      <td class="n">${vuoto(c.pulizie)}</td>
+      <td class="n">${vuoto(c.biancheria)}</td>
+      <td class="n">${vuoto(c.altre)}</td>
       <td class="n">${num(c.ced)}</td>
       <td class="n"><b class="${c.netto < 0 ? 'neg' : ''}">${num(c.netto)}</b></td>
-      <td class="n"><input class="cella" inputmode="decimal" aria-label="Tassa di soggiorno di ${esc(p.titolare)}" data-p="${p.id}" data-campo="tassa_soggiorno" value="${num(p.tassa_soggiorno)}"></td>
-      <td><select class="sel" data-p="${p.id}" data-campo="tassa_stato" aria-label="Stato tassa di ${esc(p.titolare)}">${Object.entries(TASSA).map(([k, t]) => `<option value="${k}" ${p.tassa_stato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+      <td class="n">${vuoto(Number(p.tassa_soggiorno))}</td>
+      <td>${esc(TASSA[p.tassa_stato] || '')}</td>
       <td><span class="st ${ci.riass.cls}">${esc(ci.riass.txt)}</span></td>
     </tr>`;
   }).join('');
   return `<section class="pag">
     <h1>Prenotazioni</h1>
-    <p class="sotto">Tocca un numero per cambiarlo: si salva da solo e i totali si aggiornano.</p>
+    <p class="sotto">Tocca una riga per aggiornare i costi di quell’ospite. I totali si ricalcolano da soli.</p>
     <div class="barra"><span class="mese"><button data-mese="-1" aria-label="Mese precedente">‹</button><span>${esc(nomeMese(S.mese))}</span><button data-mese="1" aria-label="Mese successivo">›</button></span></div>
-    ${righe.length ? `<div class="tab-wrap"><table>
+    ${righe.length ? `<div class="solo-tel"><div class="lista">${righe.map((p) => { const c = conti(p); const uscito = partenza(p) <= oggiISO() && !c.pulizie && !c.biancheria;
+      return `<button class="voce" data-modifica="${p.id}"><span class="r1"><b>${esc(p.titolare)}</b><span class="netto ${c.netto < 0 ? 'neg' : ''}">${eur(c.netto)}</span></span>
+        <span class="r2"><span>${gg(p.data_arrivo)} – ${gg(partenza(p))} · ${CANALE[p.canale] || p.canale}</span><span>netto</span></span>
+        <span class="r3"><span>Incasso <b>${num(c.lordo)}</b></span><span>Commissione <b>${num(c.portale)}</b></span>
+        ${c.pulizie ? `<span>Pulizie <b>${num(c.pulizie)}</b></span>` : uscito ? '<em>Pulizie da segnare</em>' : '<span>Pulizie —</span>'}
+        ${c.biancheria ? `<span>Biancheria <b>${num(c.biancheria)}</b></span>` : '<span>Biancheria —</span>'}
+        ${c.altre ? `<span>Altre <b>${num(c.altre)}</b></span>` : ''}
+        ${Number(p.tassa_soggiorno) && p.tassa_stato !== 'portale' ? (p.tassa_stato === 'da_incassare' ? `<em>Tassa ${num(p.tassa_soggiorno)} da incassare</em>` : `<span>Tassa <b>${num(p.tassa_soggiorno)}</b></span>`) : ''}</span></button>`; }).join('')}</div>
+      <div class="numeri" style="margin-top:16px"><div><span>Incassi</span><b>${eur0(tot.lordo)}</b></div><div><span>Costi e tasse</span><b>${eur0(tot.lordo - tot.netto)}</b></div><div><span>Netto</span><b class="${tot.netto < 0 ? 'neg' : ''}">${eur0(tot.netto)}</b></div></div></div>
+    <div class="solo-pc"><div class="tab-wrap"><table>
       <thead><tr><th class="fisso">Ospite</th><th class="n">Incasso</th><th class="n">Commissione</th><th class="n">Pulizie</th><th class="n">Biancheria</th><th class="n">Altre spese</th><th class="n">Cedolare 21%</th><th class="n">Netto</th><th class="n">Tassa sogg.</th><th>Tassa</th><th>Check-in</th></tr></thead>
       <tbody>${corpo}</tbody>
       <tfoot><tr><td class="fisso">Totale</td><td class="n">${num(tot.lordo)}</td><td class="n">${num(tot.portale)}</td><td class="n">${num(tot.pulizie)}</td><td class="n">${num(tot.biancheria)}</td><td class="n">${num(tot.altre)}</td><td class="n">${num(tot.ced)}</td><td class="n ${tot.netto < 0 ? 'neg' : ''}">${num(tot.netto)}</td><td class="n">${num(tot.tassa)}</td><td></td><td></td></tr></tfoot>
-    </table></div>
+    </table></div></div>
     <p class="nota">Importi in euro. Netto = incasso − commissione − cedolare − pulizie − biancheria − altre spese${tot.tassaMia ? ' − tassa pagata da te' : ''}. Le spese non legate a un ospite sono in Menu › Spese generali.</p>`
     : '<p class="vuoto">Nessuna prenotazione con arrivo in questo mese.</p>'}
   </section>`;
@@ -482,6 +522,7 @@ function vistaPersone() {
 
 // ---------- render
 function render() {
+  const stessa = S.ultimaVista === S.vista; const y = scrollY; const sl = document.querySelector('.tab-wrap')?.scrollLeft || 0; S.ultimaVista = S.vista;
   const viste = { oggi: vistaOggi, pren: vistaPren, checkin: vistaCheckin, cal: vistaCalendario, menu: vistaMenu, scad: vistaScadenze, spese: vistaSpese, storico: vistaStorico, persone: vistaPersone };
   const tab = ['scad', 'spese', 'storico', 'persone'].includes(S.vista) ? 'menu' : S.vista;
   const urgenti = S.scadenze.some((x) => !x.pagata_il && x.giorni_mancanti <= 14);
@@ -490,6 +531,7 @@ function render() {
   <header class="top"><span class="logo-m" aria-hidden="true"></span><strong>Bee&amp;blu</strong><button class="icona" id="ricarica" aria-label="Aggiorna">↻</button></header>
   <main>${viste[S.vista]()}</main>
   <nav class="nav" aria-label="Sezioni">${[['oggi', 'Oggi'], ['pren', 'Prenotazioni'], ['checkin', 'Check-in'], ['cal', 'Calendario'], ['menu', 'Menu']].map(([k, t]) => `<button data-vista="${k}" ${tab === k ? 'aria-current="page"' : ''}><span>${ICONE[k]}${(k === 'menu' && urgenti) || (k === 'checkin' && ciProblemi) ? '<i class="pallino-n"></i>' : ''}</span>${t}</button>`).join('')}</nav>`;
+  if (stessa && !document.body.classList.contains('bloccato')) { scrollTo(0, y); const w = document.querySelector('.tab-wrap'); if (w) w.scrollLeft = sl; }
   if (S.vista === 'cal') caricaCalendario(S.calMese);
 }
 
@@ -520,8 +562,8 @@ function apri(id) {
       <div class="azioni" style="grid-column:1/-1;margin-top:10px"><button class="btn sec picc" type="submit">Aggiungi spesa</button></div></form>
     <div class="campo"><label for="i-note">Note</label><input id="i-note" value="${esc(p.note)}" placeholder="Solo per te"></div>
   </div>`;
-  document.body.appendChild(velo);
-  const chiudi = () => velo.remove();
+  mostra(velo);
+  const chiudi = () => chiudiVelo(velo);
   velo.addEventListener('click', async (e) => {
     if (e.target === velo || e.target.closest('[data-chiudi]')) return chiudi();
     const cp = e.target.closest('[data-copia]');
@@ -541,51 +583,95 @@ function apri(id) {
   });
 }
 
-// ---------- salvataggio delle celle
-async function salvaCella(el) {
-  const p = S.pren.find((x) => x.id === el.dataset.p); if (!p) return;
-  const v = leggiEuro(el.value);
-  el.classList.remove('salvata', 'errore');
-  if (Number.isNaN(v) || (v != null && v < 0) || (v != null && v > 50000)) { el.classList.add('errore'); return toast('Numero non valido'); }
-  if (el.dataset.campo) {
-    const campo = el.dataset.campo;
-    if (Number(p[campo] ?? null) === Number(v ?? null) && (p[campo] == null) === (v == null)) { el.value = num(p[campo]); return; }
-    const lordo = campo === 'importo_lordo' ? v : Number(p.importo_lordo);
-    const comm = campo === 'costo_portale' ? v : Number(p.costo_portale);
-    if (lordo != null && comm != null && comm > lordo) { el.classList.add('errore'); return toast('La commissione non può superare l’incasso'); }
-    const agg = { [campo]: v };
-    if (campo !== 'tassa_soggiorno') agg.importi_manuali = true;
-    const { error } = await sb.from('prenotazioni').update(agg).eq('id', p.id);
-    if (error) { el.classList.add('errore'); return toast('Errore: ' + error.message); }
-  } else {
-    const cat = el.dataset.cat;
-    const esistenti = costiDi(p, [cat]);
-    const attuale = somma(esistenti);
-    if (Math.abs(attuale - (v || 0)) < 0.005) { el.value = attuale ? num(attuale) : ''; return; }
-    let error;
-    if (!v) ({ error } = await sb.from('costi').delete().in('id', esistenti.map((x) => x.id)));
-    else if (!esistenti.length) ({ error } = await sb.from('costi').insert({ prenotazione_id: p.id, categoria: cat, importo: v, giorno: partenza(p), descrizione: CAT[cat] }));
-    else {
-      ({ error } = await sb.from('costi').update({ importo: v }).eq('id', esistenti[0].id));
-      if (!error && esistenti.length > 1) ({ error } = await sb.from('costi').delete().in('id', esistenti.slice(1).map((x) => x.id)));
+// ---------- modifica dei costi di un ospite
+function modifica(id) {
+  const p = S.pren.find((x) => x.id === id); if (!p) return;
+  const c = conti(p);
+  const val = (v) => v ? num(v) : '';
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = `<form class="foglio" role="dialog" aria-modal="true" aria-label="Costi di ${esc(p.titolare)}" novalidate>
+    <div class="foglio-t"><h2>${esc(p.titolare)}</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>
+    <p class="nota" style="margin:6px 0 0">${gg(p.data_arrivo, { weekday: 'short', day: 'numeric', month: 'short' })} – ${gg(partenza(p), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.ospiti_attesi} ospiti · ${CANALE[p.canale] || p.canale}</p>
+    <div class="due">
+      <div class="campo importo"><label for="m-l">Incasso</label><input id="m-l" name="importo_lordo" inputmode="decimal" autocomplete="off" value="${val(p.importo_lordo)}"></div>
+      <div class="campo importo"><label for="m-c">Commissione</label><input id="m-c" name="costo_portale" inputmode="decimal" autocomplete="off" value="${val(p.costo_portale)}"></div>
+      <div class="campo importo"><label for="m-p">Pulizie</label><input id="m-p" name="pulizie" inputmode="decimal" autocomplete="off" value="${val(c.pulizie)}" placeholder="0"></div>
+      <div class="campo importo"><label for="m-b">Biancheria</label><input id="m-b" name="biancheria" inputmode="decimal" autocomplete="off" value="${val(c.biancheria)}" placeholder="0"></div>
+      <div class="campo importo"><label for="m-t">Tassa di soggiorno</label><input id="m-t" name="tassa_soggiorno" inputmode="decimal" autocomplete="off" value="${val(p.tassa_soggiorno)}" placeholder="0"></div>
+      <div class="campo"><label for="m-s">Stato della tassa</label><select id="m-s" name="tassa_stato">${Object.entries(TASSA).map(([k, t]) => `<option value="${k}" ${p.tassa_stato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <p class="nota">Altre spese: ${c.altre ? eur(c.altre) : 'nessuna'} · <button type="button" class="txt-btn" data-dettagli>Aggiungi o vedi</button></p>
+    <div class="anteprima"><span>Netto</span><b id="m-netto">${eur(c.netto)}</b></div>
+    <p class="nota" id="m-err" role="alert" style="color:var(--err)"></p>
+    <div class="azioni"><button class="btn" type="submit" style="flex:1">Salva</button></div>
+  </form>`;
+  mostra(velo);
+  const f = velo.querySelector('form');
+  const leggi = () => ({ importo_lordo: leggiEuro(f.importo_lordo.value), costo_portale: leggiEuro(f.costo_portale.value), pulizie: leggiEuro(f.pulizie.value) ?? 0, biancheria: leggiEuro(f.biancheria.value) ?? 0, tassa_soggiorno: leggiEuro(f.tassa_soggiorno.value), tassa_stato: f.tassa_stato.value });
+  const controlla = (v) => {
+    for (const [k, t] of [['importo_lordo', 'L’incasso'], ['costo_portale', 'La commissione'], ['pulizie', 'Le pulizie'], ['biancheria', 'La biancheria'], ['tassa_soggiorno', 'La tassa']]) {
+      if (Number.isNaN(v[k])) return `${t}: scrivi un numero, es. 27,50`;
+      if (v[k] != null && v[k] < 0) return `${t} non può essere negativa`;
+      if (v[k] != null && v[k] > 50000) return `${t}: cifra troppo alta, controlla`;
     }
-    if (error) { el.classList.add('errore'); return toast('Errore: ' + error.message); }
-  }
-  const scroll = document.querySelector('.tab-wrap')?.scrollLeft;
-  await carica(); render();
-  const w = document.querySelector('.tab-wrap'); if (w && scroll) w.scrollLeft = scroll;
-  const nuovo = document.querySelector(`.cella[data-p="${el.dataset.p}"][${el.dataset.campo ? `data-campo="${el.dataset.campo}"` : `data-cat="${el.dataset.cat}"`}]`);
-  if (nuovo) { nuovo.classList.add('salvata'); setTimeout(() => nuovo.classList.remove('salvata'), 1200); }
-  toast('Salvato');
+    if (v.importo_lordo != null && v.costo_portale != null && v.costo_portale > v.importo_lordo) return 'La commissione non può superare l’incasso';
+    return '';
+  };
+  const anteprima = () => {
+    const v = leggi(); const err = controlla(v);
+    f.querySelector('#m-err').textContent = err;
+    if (err) return;
+    const lordo = v.importo_lordo || 0;
+    const netto = lordo - (v.costo_portale || 0) - lordo * (Number(S.par.cedolare) || 0.21) - v.pulizie - v.biancheria - c.altre - (v.tassa_stato === 'a_carico_mio' ? v.tassa_soggiorno || 0 : 0);
+    f.querySelector('#m-netto').textContent = eur(netto);
+  };
+  f.addEventListener('input', anteprima);
+  f.addEventListener('change', anteprima);
+  velo.addEventListener('click', (e) => {
+    if (e.target === velo || e.target.closest('[data-chiudi]')) return chiudiVelo(velo);
+    if (e.target.closest('[data-dettagli]')) { chiudiVelo(velo); apri(p.id); }
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = leggi(); const err = controlla(v);
+    if (err) { f.querySelector('#m-err').textContent = err; return; }
+    const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Salvo…';
+    try {
+      const agg = {};
+      for (const k of ['importo_lordo', 'costo_portale', 'tassa_soggiorno']) if (Math.abs((Number(p[k]) || 0) - (v[k] || 0)) > 0.004 || (p[k] == null) !== (v[k] == null)) agg[k] = v[k];
+      if ('importo_lordo' in agg || 'costo_portale' in agg) agg.importi_manuali = true;
+      if (v.tassa_stato !== p.tassa_stato) agg.tassa_stato = v.tassa_stato;
+      if (Object.keys(agg).length) { const { error } = await sb.from('prenotazioni').update(agg).eq('id', p.id); if (error) throw error; }
+      for (const cat of ['pulizie', 'biancheria']) {
+        const esistenti = costiDi(p, [cat]); const nuovo = v[cat];
+        if (Math.abs(somma(esistenti) - nuovo) < 0.005) continue;
+        let r;
+        if (!nuovo) r = await sb.from('costi').delete().in('id', esistenti.map((x) => x.id));
+        else if (!esistenti.length) r = await sb.from('costi').insert({ prenotazione_id: p.id, categoria: cat, importo: nuovo, giorno: partenza(p), descrizione: CAT[cat] });
+        else {
+          r = await sb.from('costi').update({ importo: nuovo }).eq('id', esistenti[0].id);
+          if (!r.error && esistenti.length > 1) r = await sb.from('costi').delete().in('id', esistenti.slice(1).map((x) => x.id));
+        }
+        if (r.error) throw r.error;
+      }
+      await carica();
+      chiudiVelo(velo);
+      render();
+      toast('Salvato');
+    } catch (er) {
+      btn.disabled = false; btn.textContent = 'Salva';
+      f.querySelector('#m-err').textContent = 'Non sono riuscita a salvare: ' + (er.message || er);
+    }
+  });
 }
 
 // ---------- scadenze
 function foglio(titolo, html, invia) {
   const velo = document.createElement('div'); velo.className = 'velo';
   velo.innerHTML = `<form class="foglio" role="dialog" aria-modal="true" aria-label="${esc(titolo)}"><div class="foglio-t"><h2>${esc(titolo)}</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>${html}<div class="azioni"><button class="btn" type="submit">Salva</button></div></form>`;
-  document.body.appendChild(velo);
-  velo.addEventListener('click', (e) => { if (e.target === velo || e.target.closest('[data-chiudi]')) velo.remove(); });
-  velo.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault(); if (await invia(e.target) !== false) velo.remove(); });
+  mostra(velo);
+  velo.addEventListener('click', (e) => { if (e.target === velo || e.target.closest('[data-chiudi]')) chiudiVelo(velo); });
+  velo.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault(); if (await invia(e.target) !== false) chiudiVelo(velo); });
   return velo;
 }
 function pagaScadenza(id) {
@@ -632,8 +718,11 @@ function scarica(tipo) {
 }
 
 // ---------- eventi
+document.addEventListener('click', (e) => {
+  const r = e.target.closest('[data-modifica]'); if (r && !document.querySelector('.velo')) modifica(r.dataset.modifica);
+});
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('button'); if (!t || t.closest('.foglio')) return;
+  const t = e.target.closest('button'); if (!t || t.closest('.foglio') || t.dataset.modifica) return;
   const d = t.dataset;
   if (d.vista) { S.vista = d.vista; render(); scrollTo(0, 0); }
   else if (d.mese) { S.mese = meseDi(S.mese, Number(d.mese)); render(); }
@@ -664,15 +753,12 @@ document.addEventListener('click', async (e) => {
   const { error } = await sb.from('costi').delete().eq('id', t.dataset.eliminaCosto);
   if (error) return toast('Errore: ' + error.message);
   const foglioAperto = t.closest('.velo'); const pid = S.costi.find((c) => c.id === t.dataset.eliminaCosto)?.prenotazione_id;
-  await aggiorna(); if (foglioAperto) { foglioAperto.remove(); if (pid) apri(pid); } toast('Spesa eliminata');
+  await aggiorna(); if (foglioAperto) { chiudiVelo(foglioAperto); if (pid) apri(pid); } toast('Spesa eliminata');
 });
-document.addEventListener('change', (e) => {
-  if (e.target.matches('.cella')) salvaCella(e.target);
-  else if (e.target.matches('.sel[data-campo]')) (async () => { const { error } = await sb.from('prenotazioni').update({ tassa_stato: e.target.value }).eq('id', e.target.dataset.p); if (error) return toast('Errore: ' + error.message); await aggiorna(); toast('Salvato'); })();
-});
+
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && e.target.matches('.cella')) { e.preventDefault(); e.target.blur(); }
-  if (e.key === 'Escape') document.querySelector('.velo')?.remove();
+  if (e.key === 'Enter' && e.target.matches('tr[data-modifica]')) modifica(e.target.dataset.modifica);
+  if (e.key === 'Escape') chiudiVelo(document.querySelector('.velo:last-of-type'));
 });
 document.addEventListener('submit', async (e) => {
   if (e.target.id === 'f-invita') {
