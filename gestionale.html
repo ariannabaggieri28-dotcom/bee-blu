@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#003DB2">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<title>Bee&amp;blu · Gestionale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap">
+<style>
+/* Gestionale Bee&blu: stesso stile del sito, mobile first. */
+:root {
+  --blu: #003DB2; --crema: #FEFDF8; --cielo: #E5ECFB; --inchiostro: #0B1B44; --tenue: #4C5A7D; --bordo: #D3DDF5;
+  --bg: var(--crema); --fondo-esterno: #DCE5FA; --fg: var(--inchiostro); --superficie: #FFFFFF; --su-blu: #FEFDF8;
+  --ok: #18794E; --ok-bg: #E3F4EA; --att: #9A5B00; --att-bg: #FFF1D6; --err: #C8322A; --err-bg: #FDE7E5;
+  --font: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --g: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #07122E; --fondo-esterno: #030A1C; --fg: #F1F3FB; --superficie: #0E1C45; --cielo: #13265A; --tenue: #A9B6D8; --bordo: #263C7A; --blu: #6E96FF; --su-blu: #07122E;
+    --ok: #5FD39B; --ok-bg: #0F3326; --att: #FFC870; --att-bg: #3A2A0B; --err: #FF8A80; --err-bg: #3B1412; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo-esterno); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+.app { max-width: 1100px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 90px; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.logo-m { display: block; aspect-ratio: 263 / 297; width: 34px; background: var(--blu); -webkit-mask: url(img/logo.svg) center / contain no-repeat; mask: url(img/logo.svg) center / contain no-repeat; }
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 12px var(--g); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--bordo); }
+.top h1 { font-size: 22px; font-weight: 900; color: var(--blu); margin-right: auto; }
+.btn { border: 0; cursor: pointer; font-weight: 700; border-radius: 999px; padding: 12px 18px; background: var(--blu); color: var(--su-blu); }
+.btn.chiaro { background: var(--cielo); color: var(--blu); }
+.btn.piccolo { padding: 7px 12px; font-size: 14px; }
+.btn.vuoto { background: transparent; color: var(--tenue); box-shadow: inset 0 0 0 1.5px var(--bordo); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.sez { padding: 18px var(--g) 0; }
+.titolo-sez { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.titolo-sez h2 { font-size: 26px; font-weight: 900; }
+.titolo-sez .dx { margin-left: auto; }
+.mese { display: flex; align-items: center; gap: 6px; }
+.mese button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--cielo); color: var(--blu); font-weight: 900; cursor: pointer; }
+.mese strong { min-width: 128px; text-align: center; text-transform: capitalize; }
+.kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.k { background: var(--superficie); border-radius: 22px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--bordo); }
+.k span { display: block; font-size: 13px; color: var(--tenue); font-weight: 500; }
+.k b { display: block; font-size: 24px; font-weight: 900; letter-spacing: -0.03em; margin-top: 4px; }
+.k.netto { grid-column: 1 / -1; background: var(--blu); color: var(--su-blu); box-shadow: none; }
+.k.netto span { color: var(--su-blu); opacity: .8; }
+.k.netto b { font-size: 38px; }
+.k small { display: block; font-size: 12px; color: var(--tenue); margin-top: 2px; }
+.k.netto small { color: var(--su-blu); opacity: .75; }
+.lista { display: grid; gap: 10px; }
+.card { background: var(--superficie); border-radius: 22px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--bordo); cursor: pointer; text-align: left; border: 0; width: 100%; }
+.card:focus-visible, .btn:focus-visible { outline: 3px solid var(--blu); outline-offset: 2px; }
+.riga1 { display: flex; align-items: center; gap: 8px; }
+.riga1 h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.can { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--cielo); color: var(--blu); text-transform: capitalize; }
+.meta { color: var(--tenue); font-size: 14px; margin-top: 4px; }
+.stati { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--cielo); color: var(--tenue); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.att { background: var(--att-bg); color: var(--att); }
+.chip.err { background: var(--err-bg); color: var(--err); }
+.soldi { display: flex; gap: 14px; margin-top: 10px; font-size: 14px; color: var(--tenue); flex-wrap: wrap; }
+.soldi b { color: var(--fg); }
+.soldi .n { margin-left: auto; color: var(--fg); font-weight: 900; font-size: 16px; }
+.neg { color: var(--err) !important; }
+.filtri { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.filtri button { border: 0; border-radius: 999px; padding: 8px 13px; font-weight: 700; font-size: 14px; background: var(--cielo); color: var(--tenue); cursor: pointer; }
+.filtri button[aria-pressed="true"] { background: var(--blu); color: var(--su-blu); }
+.vuoto-txt { color: var(--tenue); padding: 20px 4px; }
+.avviso { background: var(--err-bg); color: var(--err); border-radius: 18px; padding: 12px 14px; font-size: 14px; font-weight: 500; display: flex; gap: 10px; align-items: flex-start; }
+.avviso.att { background: var(--att-bg); color: var(--att); }
+.avviso button { margin-left: auto; flex: none; }
+.tab { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(1100px, 100%); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--superficie); border-top: 1px solid var(--bordo); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 20; }
+.tab button { border: 0; background: none; cursor: pointer; padding: 8px 2px; border-radius: 14px; font-size: 12.5px; font-weight: 700; color: var(--tenue); display: grid; justify-items: center; gap: 3px; }
+.tab button svg { width: 22px; height: 22px; }
+.tab button[aria-current="page"] { color: var(--blu); background: var(--cielo); }
+.tab .badge { background: var(--err); color: #fff; border-radius: 999px; font-size: 10px; padding: 0 5px; margin-left: 2px; }
+/* pannello dettaglio */
+.velo { position: fixed; inset: 0; background: rgba(3, 10, 28, .45); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.pannello { background: var(--bg); width: min(640px, 100%); max-height: 92vh; overflow: auto; border-radius: 28px 28px 0 0; padding: 18px var(--g) calc(24px + env(safe-area-inset-bottom)); }
+@media (min-width: 700px) { .velo { align-items: center; } .pannello { border-radius: 28px; } }
+.pannello h2 { font-size: 26px; font-weight: 900; margin-right: auto; }
+.testa-p { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.blocco { background: var(--superficie); border-radius: 20px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--bordo); margin-top: 12px; }
+.blocco h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--tenue); }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.timeline li { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; }
+.pt { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 900; background: var(--cielo); color: var(--tenue); }
+.pt.ok { background: var(--ok-bg); color: var(--ok); }
+.pt.err { background: var(--err-bg); color: var(--err); }
+.pt.att { background: var(--att-bg); color: var(--att); }
+.timeline small { display: block; color: var(--tenue); font-size: 12.5px; }
+.campi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.campo { display: grid; gap: 4px; }
+.campo.pieno { grid-column: 1 / -1; }
+.campo label { font-size: 13px; color: var(--tenue); font-weight: 500; }
+.campo input, .campo select, .campo textarea { width: 100%; border: 1.5px solid var(--bordo); background: var(--bg); border-radius: 14px; padding: 10px 12px; font-size: 16px; }
+.campo input:focus, .campo select:focus { outline: 2px solid var(--blu); border-color: transparent; }
+.conti { display: grid; gap: 4px; font-size: 14.5px; }
+.conti div { display: flex; justify-content: space-between; }
+.conti .tot { border-top: 1px solid var(--bordo); padding-top: 6px; margin-top: 4px; font-weight: 900; font-size: 17px; }
+.costo-r { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--bordo); font-size: 14.5px; }
+.costo-r:last-child { border-bottom: 0; }
+.costo-r .d { margin-right: auto; }
+.costo-r small { display: block; color: var(--tenue); font-size: 12.5px; }
+.x { border: 0; background: var(--cielo); color: var(--tenue); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; flex: none; }
+.azioni-p { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; z-index: 50; }
+/* login */
+.login { max-width: 380px; margin: 0 auto; padding: 60px var(--g); display: grid; gap: 14px; }
+.login .logo-m { width: 54px; }
+.login h1 { font-size: 40px; font-weight: 900; color: var(--blu); }
+.login p { margin: 0; color: var(--tenue); }
+.msg { font-size: 14px; padding: 10px 12px; border-radius: 14px; background: var(--cielo); }
+.msg.err { background: var(--err-bg); color: var(--err); }
+.link { background: none; border: 0; color: var(--blu); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; justify-self: start; }
+@media (min-width: 760px) {
+  .kpi { grid-template-columns: repeat(4, 1fr); }
+  .k.netto { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; justify-content: center; }
+  .lista.due { grid-template-columns: 1fr 1fr; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const sb = createClient('https://alumoatfcmeosoncyukx.supabase.co', 'sb_publishable_DREoKX9VMjADC-rd3biK5Q_lhVxY6WE');
+const app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (n) => (Number(n) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 });
+const eur0 = (n) => (Number(n) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const oggiISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const gg = (iso, opt = { day: 'numeric', month: 'short' }) => iso ? new Date(String(iso).slice(0, 10) + 'T12:00:00').toLocaleDateString('it-IT', opt) : '';
+const ora = (ts) => ts ? new Date(ts).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const piu = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const diffGiorni = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
+
+const CAT = { pulizie: 'Pulizie', biancheria: 'Biancheria / kit', rimborso: 'Rimborso ospite', bollo: 'Marca da bollo', consumabili: 'Consumabili', manutenzione: 'Manutenzione', altro: 'Altro' };
+const TASSA = { portale: 'Pagata al portale', da_incassare: 'Da incassare', incassata: 'Incassata', a_carico_mio: 'A carico mio' };
+const ICONE = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  pren: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
+  costi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7.5A6 6 0 1 0 17 16.5M4 10h9M4 14h9"/></svg>',
+  avvisi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+};
+
+const S = { vista: 'home', mese: oggiISO().slice(0, 7), filtro: 'prossime', pren: [], costi: [], ospiti: [], invii: [], controlli: [], par: { cedolare: 0.21 } };
+
+// ---------- Calcoli
+function costiDi(p) { return S.costi.filter((c) => c.prenotazione_id === p.id); }
+function conti(p) {
+  const lordo = Number(p.importo_lordo) || 0;
+  const portale = Number(p.costo_portale) || 0;
+  const ced = lordo * (Number(S.par.cedolare) || 0.21);
+  const spese = costiDi(p).reduce((a, c) => a + Number(c.importo), 0);
+  const tassaMia = p.tassa_stato === 'a_carico_mio' ? Number(p.tassa_soggiorno) || 0 : 0;
+  return { lordo, portale, ced, spese, tassaMia, netto: lordo - portale - ced - spese - tassaMia };
+}
+function statoCheckin(p) {
+  if (p.stato === 'annullata') return { cls: '', txt: 'Annullata', passi: [] };
+  const osp = S.ospiti.filter((o) => o.prenotazione_id === p.id);
+  const invii = S.invii.filter((i) => i.prenotazione_id === p.id);
+  const invio = invii.find((i) => i.modalita === 'invio');
+  const controllo = invii.find((i) => i.modalita === 'controllo');
+  const giorni = diffGiorni(oggiISO(), p.data_arrivo);
+  const fatto = osp.length > 0;
+  const quando = fatto ? osp.map((o) => o.creato_il).sort().at(-1) : null;
+  const passi = [];
+  passi.push(fatto
+    ? { cls: 'ok', t: `Check-in online fatto: ${osp.length} di ${p.ospiti_attesi} ospiti`, s: ora(quando) }
+    : { cls: giorni <= 1 ? 'err' : giorni <= 5 ? 'att' : '', t: 'Check-in online non ancora fatto', s: giorni >= 0 ? `Arrivo tra ${giorni} giorni` : 'Arrivo passato' });
+  if (controllo) {
+    const ok = controllo.esito?.generale?.ok !== false && !(controllo.esito?.per_riga || []).some((r) => r && r.ok === false);
+    passi.push({ cls: ok ? 'ok' : 'err', t: ok ? `Controllo schedine superato (${controllo.schedine_valide} valide)` : 'Controllo schedine con errori', s: ora(controllo.creato_il) });
+  }
+  if (invio) {
+    const ok = invio.esito?.generale?.ok === true && !(invio.esito?.per_riga || []).some((r) => r && r.ok === false);
+    const errore = invio.esito?.generale?.errore || (invio.esito?.per_riga || []).find((r) => r && r.ok === false)?.errore;
+    passi.push({ cls: ok ? 'ok' : 'err', t: ok ? `Schedine inviate in Questura (${invio.schedine_valide})` : 'Invio in Questura non riuscito', s: ora(invio.creato_il) + (errore ? ` · ${errore}` : '') });
+  } else if (fatto) {
+    passi.push({ cls: '', t: 'Invio in Questura automatico', s: giorni > 0 ? `Il giorno dell'arrivo, dopo le 15:00` : 'In attesa del prossimo giro' });
+  }
+  let cls = 'att', txt = 'Check-in da fare';
+  if (!fatto) { cls = giorni <= 1 && giorni >= 0 ? 'err' : giorni < 0 ? 'err' : giorni <= 5 ? 'att' : ''; txt = giorni < 0 ? 'Senza check-in' : 'Check-in da fare'; }
+  else if (invio) { const ok = passi.at(-1).cls === 'ok'; cls = ok ? 'ok' : 'err'; txt = ok ? 'Schedine inviate' : 'Invio fallito'; }
+  else { cls = 'ok'; txt = osp.length < p.ospiti_attesi ? `Check-in ${osp.length}/${p.ospiti_attesi}` : 'Check-in fatto'; }
+  return { cls, txt, passi, giorni };
+}
+const partenza = (p) => piu(p.data_arrivo, p.notti);
+const attive = () => S.pren.filter((p) => p.stato !== 'annullata' && p.codice_canale !== 'PROVA-2410');
+
+// ---------- Dati
+async function carica() {
+  const [p, c, o, i, k, imp] = await Promise.all([
+    sb.from('prenotazioni').select('id,canale,codice_canale,titolare,email,telefono,data_arrivo,notti,ospiti_attesi,stato,smoobu_id,importo_lordo,costo_portale,tassa_soggiorno,tassa_stato,importi_manuali,note,lingua').order('data_arrivo'),
+    sb.from('costi').select('*').order('giorno'),
+    sb.from('ospiti').select('id,prenotazione_id,creato_il'),
+    sb.from('invii_alloggiati').select('id,prenotazione_id,modalita,schedine_valide,esito,creato_il').order('creato_il', { ascending: false }),
+    sb.from('controlli').select('*').is('risolto_il', null).order('creato_il', { ascending: false }),
+    sb.from('impostazioni').select('valore').eq('chiave', 'contabilita').maybeSingle(),
+  ]);
+  const err = [p, c, o, i].find((r) => r.error);
+  if (err) throw err.error;
+  S.pren = p.data; S.costi = c.data; S.ospiti = o.data; S.invii = i.data; S.controlli = k.data || [];
+  if (imp.data?.valore) S.par = imp.data.valore;
+}
+
+// ---------- Viste
+function cardPren(p) {
+  const st = statoCheckin(p);
+  const c = conti(p);
+  const tass = p.canale !== 'airbnb' && p.tassa_stato === 'da_incassare' && Number(p.tassa_soggiorno) ? `<span class="chip att">Tassa ${eur(p.tassa_soggiorno)} da incassare</span>` : '';
+  const pul = !costiDi(p).some((x) => x.categoria === 'pulizie' || x.categoria === 'biancheria') && p.stato !== 'annullata' ? '<span class="chip">Pulizie da segnare</span>' : '';
+  return `<button class="card" data-apri="${p.id}">
+    <div class="riga1"><h3>${esc(p.titolare)}</h3><span class="can">${esc(p.canale)}</span></div>
+    <div class="meta">${gg(p.data_arrivo, { weekday: 'short', day: 'numeric', month: 'short' })} → ${gg(partenza(p))} · ${p.notti} ${p.notti === 1 ? 'notte' : 'notti'} · ${p.ospiti_attesi} osp.</div>
+    <div class="stati"><span class="chip ${st.cls}">${esc(st.txt)}</span>${tass}${pul}</div>
+    <div class="soldi"><span>Incasso <b>${eur(c.lordo)}</b></span><span>Costi <b>${eur(c.portale + c.ced + c.spese + c.tassaMia)}</b></span><span class="n ${c.netto < 0 ? 'neg' : ''}">${eur(c.netto)}</span></div>
+  </button>`;
+}
+
+function vistaHome() {
+  const [y, m] = S.mese.split('-').map(Number);
+  const nomeMese = new Date(y, m - 1, 15).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+  const delMese = attive().filter((p) => p.data_arrivo.slice(0, 7) === S.mese);
+  const tot = delMese.map(conti).reduce((a, c) => { for (const k in c) a[k] = (a[k] || 0) + c[k]; return a; }, {});
+  const generali = S.costi.filter((c) => !c.prenotazione_id && c.giorno.slice(0, 7) === S.mese).reduce((a, c) => a + Number(c.importo), 0);
+  const netto = (tot.netto || 0) - generali;
+  const notti = delMese.reduce((a, p) => a + p.notti, 0);
+  const giorniMese = new Date(y, m, 0).getDate();
+  const tassaVers = delMese.filter((p) => p.tassa_stato && p.tassa_stato !== 'portale').reduce((a, p) => a + (Number(p.tassa_soggiorno) || 0), 0);
+  const daIncassare = attive().filter((p) => p.tassa_stato === 'da_incassare' && Number(p.tassa_soggiorno) && p.data_arrivo <= oggiISO());
+
+  const oggi = oggiISO();
+  const prossimi = attive().filter((p) => partenza(p) >= oggi && p.data_arrivo <= piu(oggi, 14));
+  const problemi = attive().filter((p) => { const s = statoCheckin(p); return s.cls === 'err' && partenza(p) >= piu(oggi, -2); });
+
+  return `
+  <section class="sez">
+    <div class="titolo-sez"><h2>Conti</h2>
+      <div class="mese dx"><button data-mese="-1" aria-label="Mese precedente">‹</button><strong>${esc(nomeMese)}</strong><button data-mese="1" aria-label="Mese successivo">›</button></div>
+    </div>
+    <div class="kpi">
+      <div class="k netto"><span>Netto del mese</span><b class="${netto < 0 ? 'neg' : ''}">${eur(netto)}</b><small>${delMese.length} prenotazioni · ${notti} notti su ${giorniMese} (${Math.round(notti / giorniMese * 100)}% occupazione)</small></div>
+      <div class="k"><span>Incassi lordi</span><b>${eur0(tot.lordo)}</b></div>
+      <div class="k"><span>Commissioni portali</span><b>${eur0(tot.portale)}</b></div>
+      <div class="k"><span>Cedolare 21%</span><b>${eur0(tot.ced)}</b></div>
+      <div class="k"><span>Pulizie e spese</span><b>${eur0((tot.spese || 0) + (tot.tassaMia || 0) + generali)}</b>${generali ? `<small>di cui generali ${eur(generali)}</small>` : ''}</div>
+      <div class="k"><span>Tassa da versare al Comune</span><b>${eur0(tassaVers)}</b><small>Esclusa quella di Airbnb</small></div>
+    </div>
+  </section>
+  ${problemi.length || daIncassare.length ? `<section class="sez"><div class="titolo-sez"><h2>Da sistemare</h2></div><div class="lista">
+    ${problemi.map((p) => `<div class="avviso">⚠️ <span><b>${esc(p.titolare)}</b> (${gg(p.data_arrivo)}): ${esc(statoCheckin(p).txt.toLowerCase())}</span><button class="btn piccolo chiaro" data-apri="${p.id}">Apri</button></div>`).join('')}
+    ${daIncassare.map((p) => `<div class="avviso att">💶 <span>Tassa di <b>${esc(p.titolare)}</b>: ${eur(p.tassa_soggiorno)} ancora da incassare</span><button class="btn piccolo chiaro" data-incassa="${p.id}">Incassata</button></div>`).join('')}
+  </div></section>` : ''}
+  <section class="sez">
+    <div class="titolo-sez"><h2>Prossimi 14 giorni</h2></div>
+    <div class="lista due">${prossimi.length ? prossimi.map(cardPren).join('') : '<p class="vuoto-txt">Nessun ospite nei prossimi 14 giorni.</p>'}</div>
+  </section>
+  <section class="sez">
+    <div class="titolo-sez"><h2>Arrivi di ${esc(nomeMese.split(' ')[0])}</h2></div>
+    <div class="lista due">${delMese.length ? delMese.map(cardPren).join('') : '<p class="vuoto-txt">Nessuna prenotazione in questo mese.</p>'}</div>
+  </section>`;
+}
+
+function vistaPren() {
+  const oggi = oggiISO();
+  let l = S.pren.filter((p) => p.codice_canale !== 'PROVA-2410');
+  if (S.filtro === 'prossime') l = l.filter((p) => p.stato !== 'annullata' && partenza(p) >= oggi);
+  if (S.filtro === 'passate') l = l.filter((p) => p.stato !== 'annullata' && partenza(p) < oggi).reverse();
+  if (S.filtro === 'checkin') l = l.filter((p) => p.stato !== 'annullata' && partenza(p) >= oggi && !S.ospiti.some((o) => o.prenotazione_id === p.id));
+  if (S.filtro === 'annullate') l = l.filter((p) => p.stato === 'annullata');
+  const f = [['prossime', 'Prossime'], ['checkin', 'Senza check-in'], ['passate', 'Passate'], ['annullate', 'Annullate']];
+  return `<section class="sez"><div class="titolo-sez"><h2>Prenotazioni</h2></div>
+    <div class="filtri">${f.map(([k, t]) => `<button data-filtro="${k}" aria-pressed="${S.filtro === k}">${t}</button>`).join('')}</div>
+    <div class="lista due">${l.length ? l.map(cardPren).join('') : '<p class="vuoto-txt">Niente da mostrare.</p>'}</div></section>`;
+}
+
+function vistaCosti() {
+  const righe = [...S.costi].sort((a, b) => b.giorno.localeCompare(a.giorno));
+  const nome = (id) => S.pren.find((p) => p.id === id)?.titolare;
+  return `<section class="sez"><div class="titolo-sez"><h2>Costi</h2><button class="btn piccolo dx" data-nuovo-costo="">+ Spesa</button></div>
+    <div class="blocco" style="margin-top:0">${righe.length ? righe.map((c) => `<div class="costo-r"><div class="d">${esc(CAT[c.categoria] || c.categoria)} · <b>${eur(c.importo)}</b><small>${gg(c.giorno, { day: 'numeric', month: 'short', year: 'numeric' })} · ${c.prenotazione_id ? esc(nome(c.prenotazione_id) || 'prenotazione') : 'spesa generale'}${c.descrizione ? ' · ' + esc(c.descrizione) : ''}</small></div><button class="x" data-elimina-costo="${c.id}" aria-label="Elimina">×</button></div>`).join('') : '<p class="vuoto-txt">Nessun costo inserito.</p>'}</div>
+  </section>`;
+}
+
+function vistaAvvisi() {
+  return `<section class="sez"><div class="titolo-sez"><h2>Avvisi</h2></div>
+    <div class="lista">${S.controlli.length ? S.controlli.map((k) => `<div class="avviso">⚠️ <span>${esc(k.messaggio)}<br><small>${ora(k.creato_il)}</small></span><button class="btn piccolo chiaro" data-risolvi="${esc(k.chiave)}">Risolto</button></div>`).join('') : '<p class="vuoto-txt">Nessun avviso aperto. Tutto in ordine 🐝</p>'}</div></section>`;
+}
+
+function render() {
+  const nAvvisi = S.controlli.length;
+  const viste = { home: vistaHome, pren: vistaPren, costi: vistaCosti, avvisi: vistaAvvisi };
+  app.innerHTML = `
+  <header class="top"><span class="logo-m" aria-hidden="true"></span><h1>Gestionale</h1><button class="btn piccolo vuoto" id="ricarica" aria-label="Aggiorna">↻</button><button class="btn piccolo vuoto" id="esci">Esci</button></header>
+  <main>${viste[S.vista]()}</main>
+  <nav class="tab" aria-label="Sezioni">
+    ${[['home', 'Panoramica'], ['pren', 'Prenotazioni'], ['costi', 'Costi'], ['avvisi', 'Avvisi']].map(([k, t]) => `<button data-vista="${k}" ${S.vista === k ? 'aria-current="page"' : ''}>${ICONE[k]}<span>${t}${k === 'avvisi' && nAvvisi ? `<span class="badge">${nAvvisi}</span>` : ''}</span></button>`).join('')}
+  </nav>`;
+}
+
+// ---------- Dettaglio prenotazione
+function apri(id) {
+  const p = S.pren.find((x) => x.id === id); if (!p) return;
+  const st = statoCheckin(p); const c = conti(p);
+  const velo = document.createElement('div');
+  velo.className = 'velo';
+  velo.innerHTML = `<div class="pannello" role="dialog" aria-modal="true" aria-label="${esc(p.titolare)}">
+    <div class="testa-p"><h2>${esc(p.titolare)}</h2><button class="x" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="meta"><span class="can">${esc(p.canale)}</span> ${esc(p.codice_canale)} · ${gg(p.data_arrivo, { weekday: 'short', day: 'numeric', month: 'short' })} → ${gg(partenza(p), { weekday: 'short', day: 'numeric', month: 'short' })} · ${p.notti} notti · ${p.ospiti_attesi} ospiti</div>
+    <div class="blocco"><h4>Check-in e Questura</h4>
+      <ul class="timeline">${st.passi.length ? st.passi.map((x) => `<li><span class="pt ${x.cls}">${x.cls === 'ok' ? '✓' : x.cls === 'err' ? '!' : '·'}</span><span>${esc(x.t)}<small>${esc(x.s)}</small></span></li>`).join('') : '<li>Prenotazione annullata.</li>'}</ul>
+      ${p.stato !== 'annullata' && !S.ospiti.some((o) => o.prenotazione_id === p.id) ? `<div class="azioni-p"><button class="btn piccolo chiaro" data-copia="https://www.beeblu.it/?c=${esc(p.codice_canale)}#checkin">Copia link check-in</button></div>` : ''}
+    </div>
+    <div class="blocco"><h4>Conti</h4>
+      <div class="conti">
+        <div><span>Incasso lordo</span><b>${eur(c.lordo)}</b></div>
+        <div><span>Commissioni ${esc(p.canale)}</span><span>− ${eur(c.portale)}</span></div>
+        <div><span>Cedolare secca</span><span>− ${eur(c.ced)}</span></div>
+        <div><span>Pulizie e spese</span><span>− ${eur(c.spese)}</span></div>
+        ${c.tassaMia ? `<div><span>Tassa pagata da me</span><span>− ${eur(c.tassaMia)}</span></div>` : ''}
+        <div class="tot"><span>Netto</span><span class="${c.netto < 0 ? 'neg' : ''}">${eur(c.netto)}</span></div>
+      </div>
+    </div>
+    <form class="blocco" id="f-importi"><h4>Importi</h4>
+      <div class="campi">
+        <div class="campo"><label for="i-lordo">Incasso lordo (€)</label><input id="i-lordo" name="importo_lordo" type="number" step="0.01" inputmode="decimal" value="${p.importo_lordo ?? ''}"></div>
+        <div class="campo"><label for="i-port">Commissioni (€)</label><input id="i-port" name="costo_portale" type="number" step="0.01" inputmode="decimal" value="${p.costo_portale ?? ''}"></div>
+        <div class="campo"><label for="i-tassa">Tassa di soggiorno (€)</label><input id="i-tassa" name="tassa_soggiorno" type="number" step="0.01" inputmode="decimal" value="${p.tassa_soggiorno ?? ''}"></div>
+        <div class="campo"><label for="i-ts">Stato tassa</label><select id="i-ts" name="tassa_stato">${Object.entries(TASSA).map(([k, t]) => `<option value="${k}" ${p.tassa_stato === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+        <div class="campo pieno"><label for="i-note">Note</label><input id="i-note" name="note" value="${esc(p.note)}"></div>
+      </div>
+      <div class="azioni-p"><button class="btn piccolo" type="submit">Salva importi</button></div>
+    </form>
+    <div class="blocco"><h4>Pulizie e spese</h4>
+      ${costiDi(p).map((x) => `<div class="costo-r"><div class="d">${esc(CAT[x.categoria])} · <b>${eur(x.importo)}</b><small>${gg(x.giorno)}${x.descrizione ? ' · ' + esc(x.descrizione) : ''}</small></div><button class="x" data-elimina-costo="${x.id}" aria-label="Elimina">×</button></div>`).join('') || '<p class="meta" style="margin:0">Nessuna spesa segnata.</p>'}
+      <div class="azioni-p">
+        <button class="btn piccolo chiaro" data-rapido="pulizie|55|MW Group">+ Pulizie impresa 55 €</button>
+        <button class="btn piccolo chiaro" data-rapido="biancheria|15|Kit matrimoniale">+ Kit matrim. 15 €</button>
+        <button class="btn piccolo chiaro" data-rapido="biancheria|13|Kit singolo">+ Kit singolo 13 €</button>
+        <button class="btn piccolo vuoto" data-nuovo-costo="${p.id}">+ Altra spesa</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(velo);
+  const chiudi = () => { velo.remove(); document.removeEventListener('keydown', esc_); };
+  const esc_ = (e) => { if (e.key === 'Escape') chiudi(); };
+  document.addEventListener('keydown', esc_);
+  velo.addEventListener('click', async (e) => {
+    if (e.target === velo || e.target.closest('[data-chiudi]')) return chiudi();
+    const r = e.target.closest('[data-rapido]');
+    if (r) { const [categoria, importo, descrizione] = r.dataset.rapido.split('|'); await salvaCosto({ prenotazione_id: p.id, categoria, importo: Number(importo), descrizione, giorno: partenza(p) }); chiudi(); apri(p.id); }
+    const cp = e.target.closest('[data-copia]');
+    if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copia); toast('Link copiato'); } catch { prompt('Copia il link', cp.dataset.copia); } }
+  });
+  velo.querySelector('#f-importi').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const n = (k) => fd.get(k) === '' ? null : Number(fd.get(k));
+    const { error } = await sb.from('prenotazioni').update({ importo_lordo: n('importo_lordo'), costo_portale: n('costo_portale'), tassa_soggiorno: n('tassa_soggiorno'), tassa_stato: fd.get('tassa_stato'), note: fd.get('note') || null, importi_manuali: true }).eq('id', p.id);
+    if (error) return toast('Errore: ' + error.message);
+    await aggiorna(); toast('Salvato'); chiudi(); apri(p.id);
+  });
+  velo.querySelector('[data-chiudi]').focus();
+}
+
+function nuovoCosto(prenId) {
+  const velo = document.createElement('div');
+  velo.className = 'velo';
+  const opzioni = attive().slice().reverse().map((p) => `<option value="${p.id}" ${p.id === prenId ? 'selected' : ''}>${esc(p.titolare)} · ${gg(p.data_arrivo)}</option>`).join('');
+  velo.innerHTML = `<form class="pannello" role="dialog" aria-modal="true" aria-label="Nuova spesa">
+    <div class="testa-p"><h2>Nuova spesa</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">×</button></div>
+    <div class="campi" style="margin-top:12px">
+      <div class="campo"><label for="c-cat">Tipo</label><select id="c-cat" name="categoria">${Object.entries(CAT).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>
+      <div class="campo"><label for="c-imp">Importo (€)</label><input id="c-imp" name="importo" type="number" step="0.01" min="0" inputmode="decimal" required></div>
+      <div class="campo"><label for="c-g">Data</label><input id="c-g" name="giorno" type="date" value="${oggiISO()}" required></div>
+      <div class="campo"><label for="c-p">Ospite</label><select id="c-p" name="prenotazione_id"><option value="">Spesa generale</option>${opzioni}</select></div>
+      <div class="campo pieno"><label for="c-d">Descrizione</label><input id="c-d" name="descrizione" placeholder="Es. lenzuola, detersivi, idraulico"></div>
+    </div>
+    <div class="azioni-p"><button class="btn" type="submit">Salva spesa</button></div>
+  </form>`;
+  document.body.appendChild(velo);
+  const chiudi = () => velo.remove();
+  velo.addEventListener('click', (e) => { if (e.target === velo || e.target.closest('[data-chiudi]')) chiudi(); });
+  velo.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    await salvaCosto({ categoria: fd.get('categoria'), importo: Number(fd.get('importo')), giorno: fd.get('giorno'), prenotazione_id: fd.get('prenotazione_id') || null, descrizione: fd.get('descrizione') || null });
+    chiudi();
+  });
+  velo.querySelector('#c-imp').focus();
+}
+
+async function salvaCosto(riga) {
+  const { error } = await sb.from('costi').insert(riga);
+  if (error) return toast('Errore: ' + error.message);
+  await aggiorna(); toast('Spesa salvata');
+}
+
+function toast(t) {
+  document.querySelector('.toast')?.remove();
+  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
+}
+
+async function aggiorna() {
+  try { await carica(); render(); } catch (e) { toast('Errore nel caricamento: ' + (e.message || e)); }
+}
+
+// ---------- Eventi globali
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.vista) { S.vista = t.dataset.vista; render(); scrollTo(0, 0); }
+  else if (t.dataset.mese) { const [y, m] = S.mese.split('-').map(Number); const d = new Date(y, m - 1 + Number(t.dataset.mese), 15); S.mese = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); }
+  else if (t.dataset.filtro) { S.filtro = t.dataset.filtro; render(); }
+  else if (t.dataset.apri && !t.closest('.velo')) apri(t.dataset.apri);
+  else if (t.dataset.nuovoCosto !== undefined && !t.closest('.pannello form')) nuovoCosto(t.dataset.nuovoCosto || null);
+  else if (t.dataset.eliminaCosto) { if (!confirm('Eliminare questa spesa?')) return; const { error } = await sb.from('costi').delete().eq('id', t.dataset.eliminaCosto); if (error) return toast('Errore: ' + error.message); const aperto = t.closest('.velo'); await aggiorna(); toast('Spesa eliminata'); if (aperto) { const id = aperto.querySelector('#f-importi') && S.pren.find((p) => aperto.textContent.includes(p.codice_canale))?.id; aperto.remove(); if (id) apri(id); } }
+  else if (t.dataset.incassa) { const { error } = await sb.from('prenotazioni').update({ tassa_stato: 'incassata' }).eq('id', t.dataset.incassa); if (error) return toast('Errore: ' + error.message); await aggiorna(); toast('Tassa segnata come incassata'); }
+  else if (t.dataset.risolvi) { const { error } = await sb.from('controlli').update({ risolto_il: new Date().toISOString() }).eq('chiave', t.dataset.risolvi); if (error) return toast('Errore: ' + error.message); await aggiorna(); }
+  else if (t.id === 'ricarica') { await aggiorna(); toast('Aggiornato'); }
+  else if (t.id === 'esci') { await sb.auth.signOut(); login(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.pren.length) aggiorna(); });
+
+// ---------- Accesso
+function login(msg = '', errore = false) {
+  app.innerHTML = `<form class="login" id="f-login">
+    <span class="logo-m" aria-hidden="true"></span>
+    <h1>Gestionale</h1>
+    <p>Accedi con l'email di Bee&amp;blu.</p>
+    ${msg ? `<div class="msg ${errore ? 'err' : ''}" role="status">${esc(msg)}</div>` : ''}
+    <div class="campo"><label for="l-email">Email</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="campo"><label for="l-pw">Password</label><input id="l-pw" name="password" type="password" autocomplete="current-password" minlength="8" required></div>
+    <button class="btn" type="submit">Entra</button>
+    <button class="link" type="button" id="primo">Primo accesso: crea la password</button>
+    <button class="link" type="button" id="reset">Password dimenticata</button>
+  </form>`;
+  const f = document.getElementById('f-login');
+  const val = () => ({ email: f.email.value.trim(), password: f.password.value });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.signInWithPassword(val());
+    if (error) return login(error.message.includes('confirm') ? 'Conferma prima l\'email: apri il link che ti abbiamo mandato.' : 'Email o password non corrette.', true);
+    avvia();
+  });
+  document.getElementById('primo').addEventListener('click', async () => {
+    if (!f.reportValidity()) return;
+    const { data, error } = await sb.auth.signUp({ ...val(), options: { emailRedirectTo: location.origin + '/gestionale' } });
+    if (error) return login(error.message, true);
+    if (data.session) return avvia();
+    login('Ti ho mandato un\'email: apri il link di conferma, poi torna qui ed entra con email e password.');
+  });
+  document.getElementById('reset').addEventListener('click', async () => {
+    const email = f.email.value.trim(); if (!email) return login('Scrivi prima la tua email.', true);
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/gestionale' });
+    login(error ? error.message : 'Se l\'email è giusta, ti è arrivato un link per reimpostare la password.', !!error);
+  });
+}
+
+function nuovaPassword() {
+  app.innerHTML = `<form class="login" id="f-pw"><span class="logo-m" aria-hidden="true"></span><h1>Nuova password</h1>
+    <div class="campo"><label for="n-pw">Nuova password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="8" required></div>
+    <button class="btn" type="submit">Salva</button></form>`;
+  document.getElementById('f-pw').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: document.getElementById('n-pw').value });
+    if (error) return toast(error.message);
+    avvia();
+  });
+}
+
+async function avvia() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return login();
+  app.innerHTML = '<p class="vuoto-txt" style="padding:40px 20px">Carico i dati…</p>';
+  try {
+    await carica();
+    if (!S.pren.length) { app.innerHTML = ''; return login('Questo account non è abilitato al gestionale.', true); }
+    render();
+  } catch (e) { login('Errore: ' + (e.message || e), true); }
+}
+
+sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') nuovaPassword(); });
+avvia();
+</script>
+</body>
+</html>

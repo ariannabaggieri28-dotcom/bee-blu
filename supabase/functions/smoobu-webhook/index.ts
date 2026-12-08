@@ -18,6 +18,36 @@ const canale = (n: unknown) => {
   return 'altro';
 };
 const t = (v: unknown, max: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max) || null;
+const num = (v: unknown) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+// Importi della prenotazione dai dati di Smoobu.
+// Airbnb: "price" è quanto versa Airbnb; il lordo è la somma degli elementi del prezzo (tassa esclusa).
+// Booking: "price" è il lordo; costo = (commissione + costo pagamento) + IVA 22%.
+// Dirette: lordo = price, costi del pagamento da inserire a mano.
+function importi(d: any, can: string, ospiti: number, notti: number) {
+  const price = num(d.price);
+  const tassa = num(d['city-tax']);
+  const comm = num(d['commission-included']);
+  const elementi = Array.isArray(d.priceElements) ? d.priceElements : [];
+  const somma = elementi
+    .filter((e: any) => !/tax|tassa/i.test(String(e?.type ?? '') + ' ' + String(e?.name ?? '')))
+    .reduce((a: number, e: any) => a + num(e?.amount), 0);
+  const pagamento = num(String(d.notice ?? '').match(/Payment charge is EUR\s*([\d.,]+)/i)?.[1]);
+  let lordo = price, costo = 0, stato = 'da_incassare', tassaFin = tassa;
+  if (can === 'airbnb') {
+    lordo = somma > price ? somma : price + comm;
+    costo = Math.max(0, lordo - price);
+    stato = 'portale';
+  } else if (can === 'booking') {
+    costo = (comm + pagamento) * 1.22;
+  }
+  if (can !== 'airbnb' && !tassaFin) tassaFin = 9.5 * ospiti * Math.min(notti, 14);
+  return {
+    importo_lordo: r2(lordo), costo_portale: r2(costo), tassa_soggiorno: r2(tassaFin), stato_tassa: stato,
+    dati_prezzo: { price, tassa, comm, pagamento, somma_elementi: r2(somma), price_paid: d['price-paid'] ?? null, elementi: elementi.slice(0, 20) },
+  };
+}
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: true });
@@ -74,16 +104,20 @@ Deno.serve(async (req) => {
     aggiornato_il: new Date().toISOString(),
   };
 
-  const { data: esiste } = await sb.from('prenotazioni').select('id,stato').eq('smoobu_id', smoobuId).maybeSingle();
+  const imp2 = importi(d, riga.canale, Number(d.adults) || ospiti, notti);
+  const { data: esiste } = await sb.from('prenotazioni').select('id,stato,importi_manuali,tassa_stato').eq('smoobu_id', smoobuId).maybeSingle();
   if (esiste) {
-    const agg: Record<string, unknown> = { ...riga };
+    const agg: Record<string, unknown> = { ...riga, dati_prezzo: imp2.dati_prezzo };
+    // Gli importi corretti a mano nel gestionale non vengono sovrascritti
+    if (!esiste.importi_manuali && imp2.importo_lordo > 0) Object.assign(agg, { importo_lordo: imp2.importo_lordo, costo_portale: imp2.costo_portale, tassa_soggiorno: imp2.tassa_soggiorno });
+    if (!esiste.tassa_stato) agg.tassa_stato = imp2.stato_tassa;
     // Una prenotazione annullata che torna attiva riparte da capo; le altre tengono il loro stato di check-in
     if (esiste.stato === 'annullata') agg.stato = 'in_attesa';
     const { error } = await sb.from('prenotazioni').update(agg).eq('id', esiste.id);
     if (error) return json({ errore: 'salvataggio', dettaglio: error.message }, 500);
     return json({ ok: true, aggiornata: esiste.id });
   }
-  const { data: nuova, error } = await sb.from('prenotazioni').insert(riga).select('id').single();
+  const { data: nuova, error } = await sb.from('prenotazioni').insert({ ...riga, importo_lordo: imp2.importo_lordo, costo_portale: imp2.costo_portale, tassa_soggiorno: imp2.tassa_soggiorno, tassa_stato: imp2.stato_tassa, dati_prezzo: imp2.dati_prezzo }).select('id').single();
   if (error) return json({ errore: 'salvataggio', dettaglio: error.message }, 500);
   return json({ ok: true, creata: nuova.id });
 });
