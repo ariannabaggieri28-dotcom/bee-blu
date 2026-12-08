@@ -150,7 +150,7 @@ const ICONE = {
   avvisi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
 };
 
-const S = { vista: 'home', mese: oggiISO().slice(0, 7), filtro: 'prossime', pren: [], costi: [], ospiti: [], invii: [], controlli: [], par: { cedolare: 0.21 } };
+const S = { vista: 'home', mese: oggiISO().slice(0, 7), filtro: 'prossime', pren: [], costi: [], ospiti: [], invii: [], controlli: [], persone: [], io: '', par: { cedolare: 0.21 } };
 
 // ---------- Calcoli
 function costiDi(p) { return S.costi.filter((c) => c.prenotazione_id === p.id); }
@@ -197,18 +197,21 @@ const attive = () => S.pren.filter((p) => p.stato !== 'annullata' && p.codice_ca
 
 // ---------- Dati
 async function carica() {
-  const [p, c, o, i, k, imp] = await Promise.all([
+  const [p, c, o, i, k, imp, adm, me] = await Promise.all([
     sb.from('prenotazioni').select('id,canale,codice_canale,titolare,email,telefono,data_arrivo,notti,ospiti_attesi,stato,smoobu_id,importo_lordo,costo_portale,tassa_soggiorno,tassa_stato,importi_manuali,note,lingua').order('data_arrivo'),
     sb.from('costi').select('*').order('giorno'),
     sb.from('ospiti').select('id,prenotazione_id,creato_il'),
     sb.from('invii_alloggiati').select('id,prenotazione_id,modalita,schedine_valide,esito,creato_il').order('creato_il', { ascending: false }),
     sb.from('controlli').select('*').is('risolto_il', null).order('creato_il', { ascending: false }),
     sb.from('impostazioni').select('valore').eq('chiave', 'contabilita').maybeSingle(),
+    sb.from('amministratori').select('email,nome,ruolo,creato_il').order('creato_il'),
+    sb.auth.getUser(),
   ]);
   const err = [p, c, o, i].find((r) => r.error);
   if (err) throw err.error;
   S.pren = p.data; S.costi = c.data; S.ospiti = o.data; S.invii = i.data; S.controlli = k.data || [];
   if (imp.data?.valore) S.par = imp.data.valore;
+  S.persone = adm.data || []; S.io = (me.data?.user?.email || '').toLowerCase();
 }
 
 // ---------- Viste
@@ -295,11 +298,26 @@ function vistaAvvisi() {
     <div class="lista">${S.controlli.length ? S.controlli.map((k) => `<div class="avviso">⚠️ <span>${esc(k.messaggio)}<br><small>${ora(k.creato_il)}</small></span><button class="btn piccolo chiaro" data-risolvi="${esc(k.chiave)}">Risolto</button></div>`).join('') : '<p class="vuoto-txt">Nessun avviso aperto. Tutto in ordine 🐝</p>'}</div></section>`;
 }
 
+const proprietaria = () => S.persone.some((x) => x.ruolo === 'proprietaria' && x.email.toLowerCase() === S.io);
+function vistaPersone() {
+  const invito = (e) => `Ciao! Ti ho dato accesso al gestionale di Bee&blu. Vai su https://www.beeblu.it/gestionale, scrivi questa email (${e}), scegli una password e tocca "Primo accesso: crea la password". Poi conferma dal link che ti arriva per email.`;
+  return `<section class="sez"><div class="titolo-sez"><h2>Persone</h2></div>
+    <p class="meta" style="margin:0 0 12px">Solo le email in questa lista possono creare un account ed entrare. Le persone invitate vedono e modificano i dati, ma non possono invitare altri.</p>
+    <div class="blocco" style="margin-top:0">${S.persone.map((x) => `<div class="costo-r"><div class="d"><b>${esc(x.nome || x.email)}</b><small>${esc(x.email)} · ${x.ruolo === 'proprietaria' ? 'proprietaria' : 'collaboratore'}</small></div>${x.ruolo !== 'proprietaria' ? `<button class="btn piccolo chiaro" data-copia-invito="${esc(invito(x.email))}">Copia invito</button><button class="x" data-rimuovi="${esc(x.email)}" aria-label="Rimuovi">×</button>` : ''}</div>`).join('')}</div>
+    <form class="blocco" id="f-invita"><h4>Invita una persona</h4>
+      <div class="campi">
+        <div class="campo"><label for="p-nome">Nome</label><input id="p-nome" name="nome" placeholder="Es. Papà"></div>
+        <div class="campo"><label for="p-email">Email</label><input id="p-email" name="email" type="email" required></div>
+      </div>
+      <div class="azioni-p"><button class="btn piccolo" type="submit">Aggiungi</button></div>
+    </form></section>`;
+}
+
 function render() {
   const nAvvisi = S.controlli.length;
-  const viste = { home: vistaHome, pren: vistaPren, costi: vistaCosti, avvisi: vistaAvvisi };
+  const viste = { home: vistaHome, pren: vistaPren, costi: vistaCosti, avvisi: vistaAvvisi, persone: vistaPersone };
   app.innerHTML = `
-  <header class="top"><span class="logo-m" aria-hidden="true"></span><h1>Gestionale</h1><button class="btn piccolo vuoto" id="ricarica" aria-label="Aggiorna">↻</button><button class="btn piccolo vuoto" id="esci">Esci</button></header>
+  <header class="top"><span class="logo-m" aria-hidden="true"></span><h1>Gestionale</h1>${proprietaria() ? `<button class="btn piccolo vuoto" data-vista="persone" aria-label="Persone">👥</button>` : ''}<button class="btn piccolo vuoto" id="ricarica" aria-label="Aggiorna">↻</button><button class="btn piccolo vuoto" id="esci">Esci</button></header>
   <main>${viste[S.vista]()}</main>
   <nav class="tab" aria-label="Sezioni">
     ${[['home', 'Panoramica'], ['pren', 'Prenotazioni'], ['costi', 'Costi'], ['avvisi', 'Avvisi']].map(([k, t]) => `<button data-vista="${k}" ${S.vista === k ? 'aria-current="page"' : ''}>${ICONE[k]}<span>${t}${k === 'avvisi' && nAvvisi ? `<span class="badge">${nAvvisi}</span>` : ''}</span></button>`).join('')}
@@ -425,8 +443,19 @@ document.addEventListener('click', async (e) => {
   else if (t.dataset.eliminaCosto) { if (!confirm('Eliminare questa spesa?')) return; const { error } = await sb.from('costi').delete().eq('id', t.dataset.eliminaCosto); if (error) return toast('Errore: ' + error.message); const aperto = t.closest('.velo'); await aggiorna(); toast('Spesa eliminata'); if (aperto) { const id = aperto.querySelector('#f-importi') && S.pren.find((p) => aperto.textContent.includes(p.codice_canale))?.id; aperto.remove(); if (id) apri(id); } }
   else if (t.dataset.incassa) { const { error } = await sb.from('prenotazioni').update({ tassa_stato: 'incassata' }).eq('id', t.dataset.incassa); if (error) return toast('Errore: ' + error.message); await aggiorna(); toast('Tassa segnata come incassata'); }
   else if (t.dataset.risolvi) { const { error } = await sb.from('controlli').update({ risolto_il: new Date().toISOString() }).eq('chiave', t.dataset.risolvi); if (error) return toast('Errore: ' + error.message); await aggiorna(); }
+  else if (t.dataset.copiaInvito) { try { await navigator.clipboard.writeText(t.dataset.copiaInvito); toast('Invito copiato'); } catch { prompt('Copia l\'invito', t.dataset.copiaInvito); } }
+  else if (t.dataset.rimuovi) { if (!confirm(`Togliere l'accesso a ${t.dataset.rimuovi}?`)) return; const { error } = await sb.from('amministratori').delete().eq('email', t.dataset.rimuovi); if (error) return toast('Errore: ' + error.message); await aggiorna(); toast('Accesso tolto'); }
   else if (t.id === 'ricarica') { await aggiorna(); toast('Aggiornato'); }
   else if (t.id === 'esci') { await sb.auth.signOut(); login(); }
+});
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'f-invita') return;
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const email = String(fd.get('email')).trim().toLowerCase();
+  const { error } = await sb.from('amministratori').insert({ email, nome: fd.get('nome') || null });
+  if (error) return toast(error.code === '23505' ? 'Email già nella lista' : 'Errore: ' + error.message);
+  await aggiorna(); toast('Aggiunta: ora copia l\'invito e mandaglielo');
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.pren.length) aggiorna(); });
 
