@@ -2,6 +2,8 @@
 <html lang="it">
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FEFDF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07122E" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Bee&amp;blu: condizioni di prenotazione e cancellazione. Booking and cancellation terms.">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <title>Bee&amp;blu · Condizioni di prenotazione</title>
@@ -22,17 +24,18 @@
 :root[data-theme="dark"] { --bg: #07122E; --fondo-esterno: #030A1C; --fg: #F1F3FB; --superficie: #0E1C45; --cielo: #13265A; --tenue: #A9B6D8; --bordo: #263C7A; --blu: #6E96FF; --su-blu: #07122E; color-scheme: dark; }
 * { box-sizing: border-box; }
 html:lang(it) [data-l="en"], html:lang(en) [data-l="it"] { display: none !important; }
-body { margin: 0; background: var(--fondo-esterno); color: var(--fg); font-family: var(--font); font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
 .sito { max-width: 440px; margin: 0 auto; background: var(--bg); min-height: 100vh; overflow-x: clip; }
-@media (min-width: 520px) { .sito { margin-block: 24px; border-radius: 36px; box-shadow: 0 30px 80px rgba(0, 30, 100, .18); } }
+
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 h1, h2 { margin: 0; line-height: .95; letter-spacing: -0.04em; font-weight: 900; text-wrap: balance; }
 p { margin: 0; }
 .logo-m { display: block; aspect-ratio: 263 / 297; background: var(--blu); -webkit-mask: url(img/logo.svg) center / contain no-repeat; mask: url(img/logo.svg) center / contain no-repeat; }
 
-.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px; padding: 10px var(--g); }
-@media (min-width: 520px) { .top { border-radius: 36px 36px 0 0; } }
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--g) 10px; }
+
 .top .logo-m { width: 40px; }
 .top a.home { margin-right: auto; }
 .lingua { display: flex; background: var(--cielo); border-radius: 999px; padding: 3px; }
