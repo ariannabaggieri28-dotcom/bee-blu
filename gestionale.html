@@ -17,6 +17,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+html { background: #FFFFFF; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
 button, a, tr[data-modifica] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -43,7 +44,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
 .app { max-width: 1120px; margin: 0 auto; padding-bottom: 96px; }
 
 /* testata */
-.top { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 12px var(--g); }
+.top { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top, 0px)) var(--g) 12px; }
 .logo-m { display: block; width: 26px; aspect-ratio: 263 / 297; background: var(--brand); -webkit-mask: url(img/logo.svg) center / contain no-repeat; mask: url(img/logo.svg) center / contain no-repeat; }
 .top strong { font-size: 16px; font-weight: 600; margin-right: auto; }
 .icona { border: 1px solid var(--line2); background: #fff; border-radius: 999px; height: 36px; min-width: 36px; padding: 0 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; }
@@ -173,7 +174,7 @@ tfoot .fisso { background: var(--hover); }
 .g .ev.basso { background: var(--line2); }
 
 /* login */
-.login { max-width: 380px; margin: 0 auto; padding: 64px var(--g); }
+.login { max-width: 380px; margin: 0 auto; padding: calc(64px + env(safe-area-inset-top, 0px)) var(--g) 64px; }
 .login .logo-m { width: 40px; margin-bottom: 20px; }
 .login h1 { font-size: 26px; margin-bottom: 6px; }
 .login p { color: var(--muted); margin: 0 0 8px; }
