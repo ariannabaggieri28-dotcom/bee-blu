@@ -69,14 +69,31 @@ p { margin: 0; }
 footer { padding: 32px var(--g) 44px; display: flex; align-items: center; gap: 12px; color: var(--tenue); font-size: 14px; }
 footer .logo-m { width: 30px; }
 
-
-.consigli { margin: 40px var(--g) 0; padding: 24px; border-radius: 30px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo); display: grid; gap: 10px; }
-.consigli h2 { font-size: 30px; color: var(--blu); }
+.guida { position: sticky; top: calc(60px + env(safe-area-inset-top, 0px)); z-index: 2; background: var(--bg); padding: 4px var(--g) 10px; }
+.guida .titolo { font-weight: 800; font-size: 20px; color: var(--blu); margin: 0 0 8px; }
+.schermo { position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 1; background: #EEE9E2; box-shadow: 0 14px 32px rgba(0, 30, 100, .12); width: min(100%, 44vh); margin: 0 auto; }
+.schermo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s; }
+.schermo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.schermo .b { opacity: 0; }
+.schermo.menu .b { opacity: 1; }
+.scheda { margin: 6px var(--g) 0; padding: 18px 20px; border-radius: 24px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo); min-height: 150px; }
+.scheda .quale { display: flex; align-items: center; gap: 10px; }
+.scheda .num { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--blu); color: var(--su-blu); font-weight: 900; font-size: 19px; }
+.scheda h2 { font-size: 24px; margin: 0; }
+.scheda .testo { margin-top: 10px; }
+.puntini { display: flex; gap: 6px; justify-content: center; margin: 14px 0 0; }
+.puntini button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--bordo); }
+.puntini button[aria-current="true"] { background: var(--blu); width: 22px; border-radius: 5px; }
+.comandi { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin: 14px var(--g) 0; }
+.comandi button { font: inherit; font-weight: 700; font-size: 17px; padding: 15px; border-radius: 999px; border: 0; background: var(--cielo); color: var(--blu); }
+.comandi .avanti { background: var(--blu); color: #fff; }
+.comandi button:disabled { opacity: .4; }
+.consigli { margin: 34px var(--g) 0; padding: 22px; border-radius: 24px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo); display: grid; gap: 10px; }
+.consigli h2 { font-size: 26px; color: var(--blu); }
 .consigli ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 @keyframes pulsa { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-.anello { animation: pulsa 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .anello { animation: none; } }
-.testa h1 { font-size: clamp(40px, 11vw, 64px); overflow-wrap: anywhere; }
+.anello { animation: pulsa 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anello { animation: none; } .schermo img { transition: none; } }
 </style>
 </head>
 <body>
@@ -89,81 +106,38 @@ footer .logo-m { width: 30px; }
   </div>
 </header>
 <main>
-  <section class="testa">
-    <p class="etichetta" data-l="it">Guida rapida</p>
-    <p class="etichetta" data-l="en">Quick guide</p>
-    <h1 data-l="it">Come accendere il riscaldamento</h1>
-    <h1 data-l="en">How to turn on the heating</h1>
-    <p class="indirizzo" data-l="it">📍 Il comando è sulla parete del soggiorno</p>
-    <p class="indirizzo" data-l="en">📍 The control is on the living room wall</p>
-  </section>
+  <div class="guida">
+    <p class="titolo" data-l="it">🔥 Accendere il riscaldamento</p>
+    <p class="titolo" data-l="en">🔥 Turning on the heating</p>
+    <div class="schermo" id="schermo">
+      <img class="a" src="img/riscaldamento-comando.jpg" width="789" height="789" alt="Comando Hisense in soggiorno">
+      <img class="b" src="img/riscaldamento-modalita.jpg" width="789" height="789" alt="" aria-hidden="true">
+      <svg id="segni" viewBox="0 0 789 789" aria-hidden="true"></svg>
+    </div>
+  </div>
 
-  <section class="passo">
-    <span class="num">1</span>
-    <h2 data-l="it">Accendi</h2>
-    <h2 data-l="en">Switch on</h2>
-    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="power" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
-    <p class="testo" data-l="it">Premi <span class="tasto">⏻</span> in basso a destra. La luce diventa <b>verde</b>.</p>
-    <p class="testo" data-l="en">Press <span class="tasto">⏻</span> at the bottom right. The light turns <b>green</b>.</p>
+  <section class="scheda" aria-live="polite">
+    <div class="quale"><span class="num" id="num">1</span><h2 id="tit"></h2></div>
+    <p class="testo" id="txt"></p>
   </section>
-
-  <section class="passo">
-    <span class="num">2</span>
-    <h2 data-l="it">Vai sull'icona in alto</h2>
-    <h2 data-l="en">Go to the top icon</h2>
-    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="su ventola" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
-    <p class="testo" data-l="it">Premi <span class="tasto">▲</span> finché è evidenziata la <b>prima icona a sinistra</b> dello schermo. Si apre una fila di icone: ❄ freddo, ☀ caldo, 💧 deumidifica, ventola.</p>
-    <p class="testo" data-l="en">Press <span class="tasto">▲</span> until the <b>first icon on the left</b> of the screen is highlighted. A row of icons opens: ❄ cooling, ☀ heating, 💧 dry, fan.</p>
-  </section>
-
-  <section class="passo">
-    <span class="num">3</span>
-    <h2 data-l="it">Scegli il sole ☀</h2>
-    <h2 data-l="en">Choose the sun ☀</h2>
-    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-modalita.jpg" width="880" height="660" alt="Menu delle modalità con il sole selezionato"><svg data-punti="msole bsx bdx bok" viewBox="0 0 880 660" aria-hidden="true"></svg></figure>
-    <p class="testo" data-l="it">Con <span class="tasto">‹</span> <span class="tasto">›</span> scegli il <b>sole ☀</b> (caldo) nella fila di icone, poi premi <span class="tasto">OK</span>.</p>
-    <p class="testo" data-l="en">Use <span class="tasto">‹</span> <span class="tasto">›</span> to pick the <b>sun ☀</b> (heating) in the row of icons, then press <span class="tasto">OK</span>.</p>
-  </section>
-
-  <section class="passo">
-    <span class="num">4</span>
-    <h2 data-l="it">Imposta 22 °C</h2>
-    <h2 data-l="en">Set 22 °C</h2>
-    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="giu termo sx dx" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
-    <p class="testo" data-l="it">Premi <span class="tasto">▼</span> per andare sul <b>termometro</b>, poi con <span class="tasto">‹</span> <span class="tasto">›</span> porta il numero grande a <b>21–23 °C</b>.</p>
-    <p class="testo" data-l="en">Press <span class="tasto">▼</span> to go to the <b>thermometer</b>, then use <span class="tasto">‹</span> <span class="tasto">›</span> to set the big number to <b>21–23 °C</b>.</p>
-  </section>
-
-  <section class="passo">
-    <span class="num">5</span>
-    <h2 data-l="it">Più veloce (facoltativo)</h2>
-    <h2 data-l="en">Faster (optional)</h2>
-    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="giu vel sx dx" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
-    <p class="testo" data-l="it">Con <span class="tasto">▼</span> vai sulla <b>terza icona</b> (la ventola con il numero 5) e con <span class="tasto">‹</span> <span class="tasto">›</span> portala a <b>6</b>: la casa si scalda più in fretta.</p>
-    <p class="testo" data-l="en">Use <span class="tasto">▼</span> to reach the <b>third icon</b> (the fan with the number 5) and <span class="tasto">‹</span> <span class="tasto">›</span> to set it to <b>6</b>: the flat warms up faster.</p>
-  </section>
-
-  <section class="passo">
-    <span class="num">6</span>
-    <h2 data-l="it">Quando uscite</h2>
-    <h2 data-l="en">When you leave</h2>
-    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="power" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
-    <p class="testo" data-l="it">Al check-out premi di nuovo <span class="tasto">⏻</span>: la luce verde si spegne.</p>
-    <p class="testo" data-l="en">At check-out press <span class="tasto">⏻</span> again: the green light turns off.</p>
-  </section>
+  <div class="puntini" id="puntini"></div>
+  <div class="comandi">
+    <button type="button" id="prima"><span data-l="it">‹ Indietro</span><span data-l="en">‹ Back</span></button>
+    <button type="button" class="avanti" id="dopo"></button>
+  </div>
 
   <section class="consigli">
     <h2 data-l="it">Da sapere</h2>
     <h2 data-l="en">Good to know</h2>
     <ul data-l="it">
-      <li>La casa si scalda in circa 20–30 minuti.</li>
-      <li>Tieni le finestre chiuse mentre il riscaldamento è acceso.</li>
-      <li>Se in alto a sinistra vedi la <b>ventola</b> invece del sole, esce solo aria: torna al passo 2.</li>
+      <li>Il comando è sulla parete del soggiorno.</li>
+      <li>La casa si scalda in circa 20–30 minuti. Tieni le finestre chiuse.</li>
+      <li>Se in alto a sinistra vedi la <b>ventola</b> invece del sole, esce solo aria: rifai il passo 2.</li>
     </ul>
     <ul data-l="en">
-      <li>The flat warms up in about 20–30 minutes.</li>
-      <li>Keep the windows closed while the heating is on.</li>
-      <li>If you see a <b>fan</b> instead of the sun at the top left, it's only blowing air: go back to step 2.</li>
+      <li>The control is on the living room wall.</li>
+      <li>The flat warms up in about 20–30 minutes. Keep the windows closed.</li>
+      <li>If you see a <b>fan</b> instead of the sun at the top left, it's only blowing air: repeat step 2.</li>
     </ul>
   </section>
 
@@ -179,23 +153,50 @@ footer .logo-m { width: 30px; }
 </div>
 <script>
 (() => {
-  // Sulla foto vera del comando: scurisce il resto e cerchia i tasti da premere (numero = ordine).
-  const P = { power: [1020, 956, 62], su: [602, 856, 58], giu: [602, 1050, 58], sx: [500, 960, 58], dx: [704, 960, 58],
-    ok: [332, 960, 62], ventola: [194, 340, 58], termo: [198, 456, 58], numero: [604, 520, 150], vel: [200, 570, 58],
-    msole: [442, 238, 62], bsx: [377, 522, 48], bdx: [508, 522, 48], bok: [266, 520, 50] };
-  document.querySelectorAll('svg[data-punti]').forEach((svg, n) => {
-    const punti = svg.dataset.punti.split(' ').map((t) => { const [k, o] = t.split(':'); return [...P[k], o]; });
-    const buchi = punti.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('');
-    const anelli = punti.map(([x, y, r]) => `<circle class="anello" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#FFC93C" stroke-width="12"/>`).join('');
-    const numeri = punti.filter((p) => p[3]).map(([x, y, r, o]) => {
-      const bx = x + r * .75, by = y - r * .75;
-      return `<circle cx="${bx}" cy="${by}" r="34" fill="#003DB2" stroke="#fff" stroke-width="6"/><text x="${bx}" y="${by + 15}" text-anchor="middle" font-size="44" font-weight="800" fill="#fff" font-family="DM Sans, sans-serif">${o}</text>`;
-    }).join('');
-    svg.innerHTML = `<defs><mask id="m${n}"><rect width="1206" height="1165" fill="#fff"/>${buchi}</mask></defs>
-      <rect width="1206" height="1165" fill="#000" opacity=".32" mask="url(#m${n})"/>${anelli}`;
-  });
+  const k = (t) => `<span class="tasto">${t}</span>`;
+  // Punti sull'immagine (coordinate 789×789). a = schermata normale, b = menu modalità.
+  const A = { power: [675, 626, 40], su: [394, 561, 36], giu: [394, 688, 36], sx: [327, 626, 36], dx: [461, 626, 36], ok: [213, 626, 38],
+    ventola: [143, 230, 36], termo: [144, 301, 38], vel: [146, 371, 36] };
+  const B = { sole: [394, 323, 56], sx: [337, 580, 36], dx: [452, 580, 36], ok: [234, 580, 38] };
+  const passi = [
+    { img: 'a', p: ['power'], it: ['Accendi', `Premi ${k('⏻')} in basso a destra. La luce diventa <b>verde</b>.`],
+      en: ['Switch on', `Press ${k('⏻')} at the bottom right. The light turns <b>green</b>.`] },
+    { img: 'a', p: ['su', 'ventola'], it: ["Vai sull'icona in alto", `Premi ${k('▲')} fino alla <b>prima icona a sinistra</b>: si apre la fila delle modalità.`],
+      en: ['Go to the top icon', `Press ${k('▲')} up to the <b>first icon on the left</b>: the row of modes opens.`] },
+    { img: 'b', p: ['sole', 'sx', 'dx', 'ok'], it: ['Scegli il sole ☀', `Con ${k('‹')} ${k('›')} scegli il <b>sole</b> (caldo), poi premi ${k('OK')}.`],
+      en: ['Choose the sun ☀', `Use ${k('‹')} ${k('›')} to pick the <b>sun</b> (heating), then press ${k('OK')}.`] },
+    { img: 'a', p: ['giu', 'termo', 'sx', 'dx'], it: ['Imposta 22 °C', `Premi ${k('▼')} fino al <b>termometro</b>, poi con ${k('‹')} ${k('›')} porta il numero a <b>21–23 °C</b>.`],
+      en: ['Set 22 °C', `Press ${k('▼')} to the <b>thermometer</b>, then use ${k('‹')} ${k('›')} to set <b>21–23 °C</b>.`] },
+    { img: 'a', p: ['giu', 'vel', 'sx', 'dx'], it: ['Più veloce (facoltativo)', `Con ${k('▼')} vai sulla <b>terza icona</b> (ventola con il 5) e con ${k('‹')} ${k('›')} mettila a <b>6</b>.`],
+      en: ['Faster (optional)', `Use ${k('▼')} to reach the <b>third icon</b> (fan with 5) and ${k('‹')} ${k('›')} to set it to <b>6</b>.`] },
+    { img: 'a', p: ['power'], it: ['Quando uscite', `Al check-out premi di nuovo ${k('⏻')}: la luce verde si spegne.`],
+      en: ['When you leave', `At check-out press ${k('⏻')} again: the green light turns off.`] },
+  ];
+  let i = 0, lingua = 'it';
+  const $ = (id) => document.getElementById(id);
+  const pt = $('puntini');
+  passi.forEach((_, n) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', n + 1); b.onclick = () => vai(n); pt.append(b); });
+  function disegna() {
+    const s = passi[i], P = s.img === 'b' ? B : A;
+    $('schermo').classList.toggle('menu', s.img === 'b');
+    const c = s.p.map((x) => P[x]);
+    $('segni').innerHTML = `<defs><mask id="m"><rect width="789" height="789" fill="#fff"/>${c.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('')}</mask></defs>
+      <rect width="789" height="789" fill="#000" opacity=".28" mask="url(#m)"/>
+      ${c.map(([x, y, r]) => `<circle class="anello" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#FFC93C" stroke-width="8"/>`).join('')}`;
+    const t = s[lingua];
+    $('num').textContent = i + 1; $('tit').textContent = t[0]; $('txt').innerHTML = t[1];
+    [...pt.children].forEach((b, n) => b.setAttribute('aria-current', n === i));
+    $('prima').disabled = i === 0;
+    $('dopo').textContent = i === passi.length - 1 ? (lingua === 'it' ? 'Ricomincia ↺' : 'Start again ↺') : (lingua === 'it' ? 'Avanti ›' : 'Next ›');
+  }
+  function vai(n) { i = (n + passi.length) % passi.length; disegna(); }
+  $('prima').onclick = () => vai(i - 1);
+  $('dopo').onclick = () => vai(i === passi.length - 1 ? 0 : i + 1);
+  // scorrimento col dito sull'immagine
+  let x0 = null;
+  $('schermo').addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  $('schermo').addEventListener('touchend', (e) => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) vai(d < 0 ? i + 1 : i - 1); x0 = null; });
 
-  let lingua = 'it';
   const q = new URLSearchParams(location.search).get('lang');
   if (q === 'it' || q === 'en') lingua = q;
   else try { const s = localStorage.getItem('beeblu-lingua'); if (s === 'it' || s === 'en') lingua = s; else if (!navigator.language.startsWith('it')) lingua = 'en'; } catch { if (!navigator.language?.startsWith('it')) lingua = 'en'; }
@@ -203,6 +204,7 @@ footer .logo-m { width: 30px; }
     document.documentElement.lang = lingua;
     document.title = lingua === 'it' ? 'Bee&blu · Riscaldamento' : 'Bee&blu · Heating';
     document.querySelectorAll('[data-lingua]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lingua === lingua));
+    disegna();
   }
   document.querySelectorAll('[data-lingua]').forEach((b) => b.addEventListener('click', () => {
     lingua = b.dataset.lingua; applica();
