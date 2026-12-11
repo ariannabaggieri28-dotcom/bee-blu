@@ -70,14 +70,13 @@ footer { padding: 32px var(--g) 44px; display: flex; align-items: center; gap: 1
 footer .logo-m { width: 30px; }
 
 
-.pannello { margin-top: 16px; border-radius: 30px; background: var(--cielo); padding: 14px; }
-.pannello svg { width: 100%; height: auto; display: block; }
 .consigli { margin: 40px var(--g) 0; padding: 24px; border-radius: 30px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo); display: grid; gap: 10px; }
 .consigli h2 { font-size: 30px; color: var(--blu); }
 .consigli ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 @keyframes pulsa { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .anello { animation: pulsa 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .anello { animation: none; } }
+.testa h1 { font-size: clamp(40px, 11vw, 64px); overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -103,34 +102,43 @@ footer .logo-m { width: 30px; }
     <span class="num">1</span>
     <h2 data-l="it">Accendi</h2>
     <h2 data-l="en">Switch on</h2>
-    <div class="pannello" data-pannello='{"acceso":false,"tasti":["power"],"modo":"ventola","temp":"--","sel":""}'></div>
-    <p class="testo" data-l="it">Premi il tasto <span class="tasto">⏻</span> in basso a destra. Si accende la luce <b>verde</b>.</p>
-    <p class="testo" data-l="en">Press the <span class="tasto">⏻</span> button at the bottom right. It lights up <b>green</b>.</p>
+    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="power" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
+    <p class="testo" data-l="it">Premi <span class="tasto">⏻</span> in basso a destra. La luce diventa <b>verde</b>.</p>
+    <p class="testo" data-l="en">Press <span class="tasto">⏻</span> at the bottom right. The light turns <b>green</b>.</p>
   </section>
 
   <section class="passo">
     <span class="num">2</span>
-    <h2 data-l="it">Scegli il caldo</h2>
-    <h2 data-l="en">Choose heating</h2>
-    <div class="pannello" data-pannello='{"acceso":true,"tasti":["su","sx","dx","ok"],"modo":"sole","temp":"22","sel":"modo"}'></div>
-    <p class="testo" data-l="it">Premi <span class="tasto">▲</span> per selezionare l'icona <b>in alto a sinistra</b>. Con <span class="tasto">‹</span> <span class="tasto">›</span> scegli il <b>sole ☀</b>, poi premi <span class="tasto">OK</span>.</p>
-    <p class="testo" data-l="en">Press <span class="tasto">▲</span> to select the <b>top-left icon</b>. Use <span class="tasto">‹</span> <span class="tasto">›</span> to choose the <b>sun ☀</b>, then press <span class="tasto">OK</span>.</p>
+    <h2 data-l="it">Vai sull'icona in alto</h2>
+    <h2 data-l="en">Go to the top icon</h2>
+    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="su ventola" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
+    <p class="testo" data-l="it">Premi <span class="tasto">▲</span> finché è evidenziata la <b>prima icona a sinistra</b> dello schermo (adesso c'è una ventola).</p>
+    <p class="testo" data-l="en">Press <span class="tasto">▲</span> until the <b>first icon on the left</b> of the screen is highlighted (now it shows a fan).</p>
   </section>
 
   <section class="passo">
     <span class="num">3</span>
-    <h2 data-l="it">Imposta 22 °C</h2>
-    <h2 data-l="en">Set 22 °C</h2>
-    <div class="pannello" data-pannello='{"acceso":true,"tasti":["giu","sx","dx"],"modo":"sole","temp":"22","sel":"temp"}'></div>
-    <p class="testo" data-l="it">Premi <span class="tasto">▼</span> per selezionare il <b>termometro</b>, poi con <span class="tasto">‹</span> <span class="tasto">›</span> porta la temperatura a <b>21–23 °C</b>. Una temperatura più alta non scalda più in fretta.</p>
-    <p class="testo" data-l="en">Press <span class="tasto">▼</span> to select the <b>thermometer</b>, then use <span class="tasto">‹</span> <span class="tasto">›</span> to set <b>21–23 °C</b>. A higher setting doesn't heat any faster.</p>
+    <h2 data-l="it">Scegli il sole ☀</h2>
+    <h2 data-l="en">Choose the sun ☀</h2>
+    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="ventola sx dx ok" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
+    <p class="testo" data-l="it">Con <span class="tasto">‹</span> <span class="tasto">›</span> cambia l'icona finché compare il <b>sole ☀</b> (caldo), poi premi <span class="tasto">OK</span>.</p>
+    <p class="testo" data-l="en">Use <span class="tasto">‹</span> <span class="tasto">›</span> to change the icon until the <b>sun ☀</b> (heating) appears, then press <span class="tasto">OK</span>.</p>
   </section>
 
   <section class="passo">
     <span class="num">4</span>
+    <h2 data-l="it">Imposta 22 °C</h2>
+    <h2 data-l="en">Set 22 °C</h2>
+    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="giu termo sx dx" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
+    <p class="testo" data-l="it">Premi <span class="tasto">▼</span> per andare sul <b>termometro</b>, poi con <span class="tasto">‹</span> <span class="tasto">›</span> porta il numero grande a <b>21–23 °C</b>.</p>
+    <p class="testo" data-l="en">Press <span class="tasto">▼</span> to go to the <b>thermometer</b>, then use <span class="tasto">‹</span> <span class="tasto">›</span> to set the big number to <b>21–23 °C</b>.</p>
+  </section>
+
+  <section class="passo">
+    <span class="num">5</span>
     <h2 data-l="it">Quando uscite</h2>
     <h2 data-l="en">When you leave</h2>
-    <div class="pannello" data-pannello='{"acceso":true,"tasti":["power"],"modo":"sole","temp":"22","sel":""}'></div>
+    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="power" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
     <p class="testo" data-l="it">Al check-out premi di nuovo <span class="tasto">⏻</span>: la luce verde si spegne.</p>
     <p class="testo" data-l="en">At check-out press <span class="tasto">⏻</span> again: the green light turns off.</p>
   </section>
@@ -162,37 +170,20 @@ footer .logo-m { width: 30px; }
 </div>
 <script>
 (() => {
-  // Disegno del comando Hisense: evidenzia in giallo i tasti da premere e l'icona selezionata.
-  const G = '#FFC93C';
-  function pannello(o) {
-    const anello = (x, y, r) => `<circle class="anello" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${G}" stroke-width="5"/>`;
-    const T = { menu: [52, 238], ok: [100, 238], sx: [158, 238], dx: [242, 238], su: [200, 205], giu: [200, 271], indietro: [290, 238], power: [330, 238] };
-    const ventola = `<g transform="translate(72 86)" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linecap="round"><path d="M0 0c-2-9 6-14 10-8M0 0c9-2 14 6 8 10M0 0c2 9-6 14-10 8M0 0c-9 2-14-6-8-10"/><circle r="2" fill="#3a3f4a"/></g>`;
-    const sole = `<g transform="translate(72 86)" stroke="#E8A400" stroke-width="2.6" stroke-linecap="round"><circle r="6" fill="#FFC93C"/>${[0,45,90,135,180,225,270,315].map((a) => `<line x1="0" y1="-10" x2="0" y2="-14" transform="rotate(${a})"/>`).join('')}</g>`;
-    const icone = `
-      ${o.modo === 'sole' ? sole : ventola}
-      <g transform="translate(72 120)" fill="none" stroke="#3a3f4a" stroke-width="2.2"><rect x="-3" y="-11" width="6" height="16" rx="3"/><circle cy="8" r="5" fill="#3a3f4a"/></g>
-      <text x="72" y="160" text-anchor="middle" font-size="15" fill="#3a3f4a" font-family="DM Sans, sans-serif">≋5</text>`;
-    const sel = o.sel === 'modo' ? `<circle cx="72" cy="86" r="17" fill="#fff" opacity=".9"/>${anello(72, 86, 19)}` : o.sel === 'temp' ? `<circle cx="72" cy="122" r="17" fill="#fff" opacity=".9"/>${anello(72, 122, 19)}` : '';
-    const schermo = o.acceso ? `
-      <rect x="38" y="52" width="284" height="128" rx="8" fill="#EAF2F7"/>
-      <circle cx="190" cy="116" r="46" fill="${o.modo === 'sole' ? '#FFE7B0' : '#CDEFD3'}"/>
-      ${sel}${icone}
-      <text x="190" y="134" text-anchor="middle" font-size="50" font-weight="700" fill="#111" font-family="DM Sans, sans-serif">${o.temp}<tspan font-size="20" dy="-24">°C</tspan></text>
-      <text x="${o.sel === 'temp' ? 120 : 130}" y="128" font-size="26" fill="#555">‹</text><text x="${o.sel === 'temp' ? 250 : 242}" y="128" font-size="26" fill="#555">›</text>`
-      : `<rect x="38" y="52" width="284" height="128" rx="8" fill="#2b2f36"/>`;
-    const tasto = (k, txt, size = 22) => `<text x="${T[k][0]}" y="${T[k][1] + 7}" text-anchor="middle" font-size="${size}" fill="#3a3f4a" font-family="DM Sans, sans-serif" font-weight="500">${txt}</text>`;
-    const evid = o.tasti.map((k) => anello(T[k][0], T[k][1], 22)).join('');
-    return `<svg viewBox="0 0 360 300" role="img" aria-hidden="true">
-      <rect x="6" y="6" width="348" height="288" rx="26" fill="#E9E6E1" stroke="#cfcac2" stroke-width="2"/>
-      <text x="180" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="#222" font-family="DM Sans, sans-serif" letter-spacing="-.5">Hisense</text>
-      ${schermo}
-      ${tasto('menu', '☰')}${tasto('ok', 'OK', 18)}${tasto('sx', '‹', 30)}${tasto('dx', '›', 30)}${tasto('su', '⌃', 26)}${tasto('giu', '⌄', 26)}${tasto('indietro', '↶')}
-      <text x="${T.power[0]}" y="${T.power[1] + 8}" text-anchor="middle" font-size="24" fill="${o.acceso ? '#2BC24B' : '#8a8f99'}">⏻</text>
-      ${evid}
-    </svg>`;
-  }
-  document.querySelectorAll('[data-pannello]').forEach((el) => { el.innerHTML = pannello(JSON.parse(el.dataset.pannello)); });
+  // Sulla foto vera del comando: scurisce il resto e cerchia i tasti da premere (numero = ordine).
+  const P = { power: [1020, 956, 62], su: [602, 856, 58], giu: [602, 1050, 58], sx: [500, 960, 58], dx: [704, 960, 58],
+    ok: [332, 960, 62], ventola: [194, 340, 58], termo: [198, 456, 58], numero: [604, 520, 150] };
+  document.querySelectorAll('svg[data-punti]').forEach((svg, n) => {
+    const punti = svg.dataset.punti.split(' ').map((t) => { const [k, o] = t.split(':'); return [...P[k], o]; });
+    const buchi = punti.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('');
+    const anelli = punti.map(([x, y, r]) => `<circle class="anello" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#FFC93C" stroke-width="12"/>`).join('');
+    const numeri = punti.filter((p) => p[3]).map(([x, y, r, o]) => {
+      const bx = x + r * .75, by = y - r * .75;
+      return `<circle cx="${bx}" cy="${by}" r="34" fill="#003DB2" stroke="#fff" stroke-width="6"/><text x="${bx}" y="${by + 15}" text-anchor="middle" font-size="44" font-weight="800" fill="#fff" font-family="DM Sans, sans-serif">${o}</text>`;
+    }).join('');
+    svg.innerHTML = `<defs><mask id="m${n}"><rect width="1206" height="1165" fill="#fff"/>${buchi}</mask></defs>
+      <rect width="1206" height="1165" fill="#000" opacity=".32" mask="url(#m${n})"/>${anelli}`;
+  });
 
   let lingua = 'it';
   const q = new URLSearchParams(location.search).get('lang');
