@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FEFDF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07122E" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<meta name="description" content="Bee&amp;blu: come accendere il riscaldamento. How to turn on the heating.">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<title>Bee&amp;blu · Riscaldamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,900&display=swap">
+<style>
+/* Guida al riscaldamento (comando Hisense in soggiorno). Stesso stile di index.html. Una lingua alla volta (switcher IT/EN, scelta condivisa con il sito). */
+:root {
+  --blu: #003DB2; --crema: #FEFDF8; --cielo: #E5ECFB; --inchiostro: #0B1B44; --tenue: #4C5A7D; --bordo: #D3DDF5;
+  --bg: var(--crema); --fondo-esterno: #DCE5FA; --fg: var(--inchiostro); --superficie: #FFFFFF; --su-blu: #FEFDF8; --giallo: #FFC93C;
+  --font: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --g: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #07122E; --fondo-esterno: #030A1C; --fg: #F1F3FB; --superficie: #0E1C45; --cielo: #13265A; --tenue: #A9B6D8; --bordo: #263C7A; --blu: #6E96FF; --su-blu: #07122E; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #07122E; --fondo-esterno: #030A1C; --fg: #F1F3FB; --superficie: #0E1C45; --cielo: #13265A; --tenue: #A9B6D8; --bordo: #263C7A; --blu: #6E96FF; --su-blu: #07122E; color-scheme: dark; }
+* { box-sizing: border-box; }
+html:lang(it) [data-l="en"], html:lang(en) [data-l="it"] { display: none !important; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.sito { max-width: 440px; margin: 0 auto; background: var(--bg); min-height: 100vh; overflow-x: clip; }
+
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2 { margin: 0; line-height: .95; letter-spacing: -0.04em; font-weight: 900; text-wrap: balance; }
+p { margin: 0; }
+.logo-m { display: block; aspect-ratio: 263 / 297; background: var(--blu); -webkit-mask: url(img/logo.svg) center / contain no-repeat; mask: url(img/logo.svg) center / contain no-repeat; }
+
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--g) 10px; }
+
+.top .logo-m { width: 40px; }
+.top a.home { margin-right: auto; }
+.lingua { display: flex; background: var(--cielo); border-radius: 999px; padding: 3px; }
+.lingua button { font: inherit; font-size: 14px; font-weight: 700; border: 0; background: transparent; color: var(--tenue); padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+.lingua button[aria-pressed="true"] { background: var(--superficie); color: var(--blu); }
+.pdf { font-weight: 700; font-size: 15px; text-decoration: none; padding: 10px 16px; border-radius: 999px; background: var(--blu); color: var(--su-blu); }
+
+.testa { padding: 22px var(--g) 8px; }
+.etichetta { font-size: 15px; font-weight: 700; color: var(--blu); }
+.testa h1 { font-size: 64px; color: var(--blu); margin-top: 10px; }
+.indirizzo { margin-top: 18px; display: inline-block; font-weight: 700; font-size: 16px; padding: 8px 14px; border-radius: 999px; background: var(--cielo); }
+
+.codice { margin: 22px var(--g) 0; padding: 20px 22px; border-radius: 28px; background: var(--blu); color: var(--su-blu); font-size: 18px; }
+.codice strong { font-weight: 900; }
+
+.passo { padding: 40px var(--g) 4px; }
+.passo .num { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--blu); color: var(--su-blu); font-weight: 900; font-size: 22px; }
+.passo h2 { font-size: 40px; margin-top: 12px; }
+.foto { position: relative; margin-top: 16px; border-radius: 30px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 30, 100, .14); background: var(--cielo); }
+.foto img { width: 100%; height: auto; }
+.foto svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.segno { fill: none; stroke: var(--giallo); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+.testo { margin-top: 16px; font-size: 19px; }
+.tasto { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 9px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo), 0 2px 0 var(--bordo); font-weight: 900; font-size: 17px; color: var(--fg); vertical-align: -6px; }
+
+.aiuto { margin: 40px var(--g) 0; padding: 24px; border-radius: 30px; background: var(--cielo); display: grid; gap: 10px; justify-items: start; }
+.aiuto h2 { font-size: 30px; color: var(--blu); }
+.copertina .aiuto { display: none; }
+.btn { display: inline-flex; justify-content: center; margin-top: 4px; padding: 14px 22px; border-radius: 999px; background: var(--blu); color: var(--su-blu); font-weight: 700; text-decoration: none; }
+footer { padding: 32px var(--g) 44px; display: flex; align-items: center; gap: 12px; color: var(--tenue); font-size: 14px; }
+footer .logo-m { width: 30px; }
+
+
+.pannello { margin-top: 16px; border-radius: 30px; background: var(--cielo); padding: 14px; }
+.pannello svg { width: 100%; height: auto; display: block; }
+.consigli { margin: 40px var(--g) 0; padding: 24px; border-radius: 30px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo); display: grid; gap: 10px; }
+.consigli h2 { font-size: 30px; color: var(--blu); }
+.consigli ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+@keyframes pulsa { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.anello { animation: pulsa 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anello { animation: none; } }
+</style>
+</head>
+<body>
+<div class="sito">
+<header class="top">
+  <a class="home" href="./" aria-label="Bee&amp;blu"><span class="logo-m" aria-hidden="true"></span></a>
+  <div class="lingua" role="group" aria-label="Lingua / Language">
+    <button type="button" data-lingua="it" aria-pressed="true">IT</button>
+    <button type="button" data-lingua="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main>
+  <section class="testa">
+    <p class="etichetta" data-l="it">Guida rapida</p>
+    <p class="etichetta" data-l="en">Quick guide</p>
+    <h1 data-l="it">Come accendere il riscaldamento</h1>
+    <h1 data-l="en">How to turn on the heating</h1>
+    <p class="indirizzo" data-l="it">📍 Il comando è sulla parete del soggiorno</p>
+    <p class="indirizzo" data-l="en">📍 The control is on the living room wall</p>
+  </section>
+
+  <section class="passo">
+    <span class="num">1</span>
+    <h2 data-l="it">Accendi</h2>
+    <h2 data-l="en">Switch on</h2>
+    <div class="pannello" data-pannello='{"acceso":false,"tasti":["power"],"modo":"ventola","temp":"--","sel":""}'></div>
+    <p class="testo" data-l="it">Premi il tasto <span class="tasto">⏻</span> in basso a destra. Si accende la luce <b>verde</b>.</p>
+    <p class="testo" data-l="en">Press the <span class="tasto">⏻</span> button at the bottom right. It lights up <b>green</b>.</p>
+  </section>
+
+  <section class="passo">
+    <span class="num">2</span>
+    <h2 data-l="it">Scegli il caldo</h2>
+    <h2 data-l="en">Choose heating</h2>
+    <div class="pannello" data-pannello='{"acceso":true,"tasti":["su","sx","dx","ok"],"modo":"sole","temp":"22","sel":"modo"}'></div>
+    <p class="testo" data-l="it">Premi <span class="tasto">▲</span> per selezionare l'icona <b>in alto a sinistra</b>. Con <span class="tasto">‹</span> <span class="tasto">›</span> scegli il <b>sole ☀</b>, poi premi <span class="tasto">OK</span>.</p>
+    <p class="testo" data-l="en">Press <span class="tasto">▲</span> to select the <b>top-left icon</b>. Use <span class="tasto">‹</span> <span class="tasto">›</span> to choose the <b>sun ☀</b>, then press <span class="tasto">OK</span>.</p>
+  </section>
+
+  <section class="passo">
+    <span class="num">3</span>
+    <h2 data-l="it">Imposta 22 °C</h2>
+    <h2 data-l="en">Set 22 °C</h2>
+    <div class="pannello" data-pannello='{"acceso":true,"tasti":["giu","sx","dx"],"modo":"sole","temp":"22","sel":"temp"}'></div>
+    <p class="testo" data-l="it">Premi <span class="tasto">▼</span> per selezionare il <b>termometro</b>, poi con <span class="tasto">‹</span> <span class="tasto">›</span> porta la temperatura a <b>21–23 °C</b>. Una temperatura più alta non scalda più in fretta.</p>
+    <p class="testo" data-l="en">Press <span class="tasto">▼</span> to select the <b>thermometer</b>, then use <span class="tasto">‹</span> <span class="tasto">›</span> to set <b>21–23 °C</b>. A higher setting doesn't heat any faster.</p>
+  </section>
+
+  <section class="passo">
+    <span class="num">4</span>
+    <h2 data-l="it">Quando uscite</h2>
+    <h2 data-l="en">When you leave</h2>
+    <div class="pannello" data-pannello='{"acceso":true,"tasti":["power"],"modo":"sole","temp":"22","sel":""}'></div>
+    <p class="testo" data-l="it">Al check-out premi di nuovo <span class="tasto">⏻</span>: la luce verde si spegne.</p>
+    <p class="testo" data-l="en">At check-out press <span class="tasto">⏻</span> again: the green light turns off.</p>
+  </section>
+
+  <section class="consigli">
+    <h2 data-l="it">Da sapere</h2>
+    <h2 data-l="en">Good to know</h2>
+    <ul data-l="it">
+      <li>La casa si scalda in circa 20–30 minuti.</li>
+      <li>Tieni le finestre chiuse mentre il riscaldamento è acceso.</li>
+      <li>Se in alto a sinistra vedi la <b>ventola</b> invece del sole, esce solo aria: torna al passo 2.</li>
+    </ul>
+    <ul data-l="en">
+      <li>The flat warms up in about 20–30 minutes.</li>
+      <li>Keep the windows closed while the heating is on.</li>
+      <li>If you see a <b>fan</b> instead of the sun at the top left, it's only blowing air: go back to step 2.</li>
+    </ul>
+  </section>
+
+  <section class="aiuto">
+    <h2 data-l="it">Non funziona?</h2>
+    <h2 data-l="en">Not working?</h2>
+    <p data-l="it">Scrivici in chat o su WhatsApp, ti rispondiamo subito.</p>
+    <p data-l="en">Message us in the chat or on WhatsApp, we'll reply right away.</p>
+    <a class="btn" href="https://wa.me/393515995973">WhatsApp</a>
+  </section>
+</main>
+<footer><span class="logo-m" aria-hidden="true"></span>Bee&amp;blu · Via Bressanone 10, Milano</footer>
+</div>
+<script>
+(() => {
+  // Disegno del comando Hisense: evidenzia in giallo i tasti da premere e l'icona selezionata.
+  const G = '#FFC93C';
+  function pannello(o) {
+    const anello = (x, y, r) => `<circle class="anello" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${G}" stroke-width="5"/>`;
+    const T = { menu: [52, 238], ok: [100, 238], sx: [158, 238], dx: [242, 238], su: [200, 205], giu: [200, 271], indietro: [290, 238], power: [330, 238] };
+    const ventola = `<g transform="translate(72 86)" fill="none" stroke="#3a3f4a" stroke-width="2.4" stroke-linecap="round"><path d="M0 0c-2-9 6-14 10-8M0 0c9-2 14 6 8 10M0 0c2 9-6 14-10 8M0 0c-9 2-14-6-8-10"/><circle r="2" fill="#3a3f4a"/></g>`;
+    const sole = `<g transform="translate(72 86)" stroke="#E8A400" stroke-width="2.6" stroke-linecap="round"><circle r="6" fill="#FFC93C"/>${[0,45,90,135,180,225,270,315].map((a) => `<line x1="0" y1="-10" x2="0" y2="-14" transform="rotate(${a})"/>`).join('')}</g>`;
+    const icone = `
+      ${o.modo === 'sole' ? sole : ventola}
+      <g transform="translate(72 120)" fill="none" stroke="#3a3f4a" stroke-width="2.2"><rect x="-3" y="-11" width="6" height="16" rx="3"/><circle cy="8" r="5" fill="#3a3f4a"/></g>
+      <text x="72" y="160" text-anchor="middle" font-size="15" fill="#3a3f4a" font-family="DM Sans, sans-serif">≋5</text>`;
+    const sel = o.sel === 'modo' ? `<circle cx="72" cy="86" r="17" fill="#fff" opacity=".9"/>${anello(72, 86, 19)}` : o.sel === 'temp' ? `<circle cx="72" cy="122" r="17" fill="#fff" opacity=".9"/>${anello(72, 122, 19)}` : '';
+    const schermo = o.acceso ? `
+      <rect x="38" y="52" width="284" height="128" rx="8" fill="#EAF2F7"/>
+      <circle cx="190" cy="116" r="46" fill="${o.modo === 'sole' ? '#FFE7B0' : '#CDEFD3'}"/>
+      ${sel}${icone}
+      <text x="190" y="134" text-anchor="middle" font-size="50" font-weight="700" fill="#111" font-family="DM Sans, sans-serif">${o.temp}<tspan font-size="20" dy="-24">°C</tspan></text>
+      <text x="${o.sel === 'temp' ? 120 : 130}" y="128" font-size="26" fill="#555">‹</text><text x="${o.sel === 'temp' ? 250 : 242}" y="128" font-size="26" fill="#555">›</text>`
+      : `<rect x="38" y="52" width="284" height="128" rx="8" fill="#2b2f36"/>`;
+    const tasto = (k, txt, size = 22) => `<text x="${T[k][0]}" y="${T[k][1] + 7}" text-anchor="middle" font-size="${size}" fill="#3a3f4a" font-family="DM Sans, sans-serif" font-weight="500">${txt}</text>`;
+    const evid = o.tasti.map((k) => anello(T[k][0], T[k][1], 22)).join('');
+    return `<svg viewBox="0 0 360 300" role="img" aria-hidden="true">
+      <rect x="6" y="6" width="348" height="288" rx="26" fill="#E9E6E1" stroke="#cfcac2" stroke-width="2"/>
+      <text x="180" y="38" text-anchor="middle" font-size="18" font-weight="900" fill="#222" font-family="DM Sans, sans-serif" letter-spacing="-.5">Hisense</text>
+      ${schermo}
+      ${tasto('menu', '☰')}${tasto('ok', 'OK', 18)}${tasto('sx', '‹', 30)}${tasto('dx', '›', 30)}${tasto('su', '⌃', 26)}${tasto('giu', '⌄', 26)}${tasto('indietro', '↶')}
+      <text x="${T.power[0]}" y="${T.power[1] + 8}" text-anchor="middle" font-size="24" fill="${o.acceso ? '#2BC24B' : '#8a8f99'}">⏻</text>
+      ${evid}
+    </svg>`;
+  }
+  document.querySelectorAll('[data-pannello]').forEach((el) => { el.innerHTML = pannello(JSON.parse(el.dataset.pannello)); });
+
+  let lingua = 'it';
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'it' || q === 'en') lingua = q;
+  else try { const s = localStorage.getItem('beeblu-lingua'); if (s === 'it' || s === 'en') lingua = s; else if (!navigator.language.startsWith('it')) lingua = 'en'; } catch { if (!navigator.language?.startsWith('it')) lingua = 'en'; }
+  function applica() {
+    document.documentElement.lang = lingua;
+    document.title = lingua === 'it' ? 'Bee&blu · Riscaldamento' : 'Bee&blu · Heating';
+    document.querySelectorAll('[data-lingua]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lingua === lingua));
+  }
+  document.querySelectorAll('[data-lingua]').forEach((b) => b.addEventListener('click', () => {
+    lingua = b.dataset.lingua; applica();
+    try { localStorage.setItem('beeblu-lingua', lingua); } catch {}
+  }));
+  applica();
+})();
+</script>
+</body>
+</html>
