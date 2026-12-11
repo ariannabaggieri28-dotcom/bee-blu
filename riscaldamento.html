@@ -112,17 +112,17 @@ footer .logo-m { width: 30px; }
     <h2 data-l="it">Vai sull'icona in alto</h2>
     <h2 data-l="en">Go to the top icon</h2>
     <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="su ventola" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
-    <p class="testo" data-l="it">Premi <span class="tasto">▲</span> finché è evidenziata la <b>prima icona a sinistra</b> dello schermo (adesso c'è una ventola).</p>
-    <p class="testo" data-l="en">Press <span class="tasto">▲</span> until the <b>first icon on the left</b> of the screen is highlighted (now it shows a fan).</p>
+    <p class="testo" data-l="it">Premi <span class="tasto">▲</span> finché è evidenziata la <b>prima icona a sinistra</b> dello schermo. Si apre una fila di icone: ❄ freddo, ☀ caldo, 💧 deumidifica, ventola.</p>
+    <p class="testo" data-l="en">Press <span class="tasto">▲</span> until the <b>first icon on the left</b> of the screen is highlighted. A row of icons opens: ❄ cooling, ☀ heating, 💧 dry, fan.</p>
   </section>
 
   <section class="passo">
     <span class="num">3</span>
     <h2 data-l="it">Scegli il sole ☀</h2>
     <h2 data-l="en">Choose the sun ☀</h2>
-    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="ventola sx dx ok" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
-    <p class="testo" data-l="it">Con <span class="tasto">‹</span> <span class="tasto">›</span> cambia l'icona finché compare il <b>sole ☀</b> (caldo), poi premi <span class="tasto">OK</span>.</p>
-    <p class="testo" data-l="en">Use <span class="tasto">‹</span> <span class="tasto">›</span> to change the icon until the <b>sun ☀</b> (heating) appears, then press <span class="tasto">OK</span>.</p>
+    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-modalita.jpg" width="880" height="660" alt="Menu delle modalità con il sole selezionato"><svg data-punti="msole bsx bdx bok" viewBox="0 0 880 660" aria-hidden="true"></svg></figure>
+    <p class="testo" data-l="it">Con <span class="tasto">‹</span> <span class="tasto">›</span> scegli il <b>sole ☀</b> (caldo) nella fila di icone, poi premi <span class="tasto">OK</span>.</p>
+    <p class="testo" data-l="en">Use <span class="tasto">‹</span> <span class="tasto">›</span> to pick the <b>sun ☀</b> (heating) in the row of icons, then press <span class="tasto">OK</span>.</p>
   </section>
 
   <section class="passo">
@@ -136,6 +136,15 @@ footer .logo-m { width: 30px; }
 
   <section class="passo">
     <span class="num">5</span>
+    <h2 data-l="it">Più veloce (facoltativo)</h2>
+    <h2 data-l="en">Faster (optional)</h2>
+    <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="giu vel sx dx" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
+    <p class="testo" data-l="it">Con <span class="tasto">▼</span> vai sulla <b>terza icona</b> (la ventola con il numero 5) e con <span class="tasto">‹</span> <span class="tasto">›</span> portala a <b>6</b>: la casa si scalda più in fretta.</p>
+    <p class="testo" data-l="en">Use <span class="tasto">▼</span> to reach the <b>third icon</b> (the fan with the number 5) and <span class="tasto">‹</span> <span class="tasto">›</span> to set it to <b>6</b>: the flat warms up faster.</p>
+  </section>
+
+  <section class="passo">
+    <span class="num">6</span>
     <h2 data-l="it">Quando uscite</h2>
     <h2 data-l="en">When you leave</h2>
     <figure class="foto" style="margin-left:0;margin-right:0"><img src="img/riscaldamento-comando.jpg" width="1206" height="1165" alt="Comando del riscaldamento Hisense"><svg data-punti="power" viewBox="0 15 1206 1165" aria-hidden="true"></svg></figure>
@@ -172,7 +181,8 @@ footer .logo-m { width: 30px; }
 (() => {
   // Sulla foto vera del comando: scurisce il resto e cerchia i tasti da premere (numero = ordine).
   const P = { power: [1020, 956, 62], su: [602, 856, 58], giu: [602, 1050, 58], sx: [500, 960, 58], dx: [704, 960, 58],
-    ok: [332, 960, 62], ventola: [194, 340, 58], termo: [198, 456, 58], numero: [604, 520, 150] };
+    ok: [332, 960, 62], ventola: [194, 340, 58], termo: [198, 456, 58], numero: [604, 520, 150], vel: [200, 570, 58],
+    msole: [442, 238, 62], bsx: [377, 522, 48], bdx: [508, 522, 48], bok: [266, 520, 50] };
   document.querySelectorAll('svg[data-punti]').forEach((svg, n) => {
     const punti = svg.dataset.punti.split(' ').map((t) => { const [k, o] = t.split(':'); return [...P[k], o]; });
     const buchi = punti.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('');
