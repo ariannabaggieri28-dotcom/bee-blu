@@ -66,9 +66,11 @@ p { margin: 0; }
 .top { position: sticky; top: 0; padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px; padding: 10px var(--g); }
 .top .marchio { display: flex; align-items: center; text-decoration: none; margin-right: auto; }
 .top .marchio img { width: 40px; height: auto; }
-.top .btn { padding: 10px 16px; font-size: 15px; }
-.lingua { display: flex; background: var(--cielo); border-radius: var(--r-pill); padding: 3px; }
-.lingua button { font: inherit; font-size: 14px; font-weight: 700; border: 0; background: transparent; color: var(--tenue); padding: 7px 11px; border-radius: var(--r-pill); cursor: pointer; }
+.top .btn { padding: 10px 14px; font-size: 15px; }
+.top { gap: 8px; }
+.paga-top { white-space: nowrap; }
+.lingua { display: flex; background: var(--cielo); border-radius: var(--r-pill); padding: 2px; }
+.lingua button { font: inherit; font-size: 12px; font-weight: 700; border: 0; background: transparent; color: var(--tenue); padding: 5px 8px; border-radius: var(--r-pill); cursor: pointer; }
 .lingua button[aria-pressed="true"] { background: var(--superficie); color: var(--blu); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 17px; text-decoration: none; border-radius: var(--r-pill); padding: 15px 22px; background: var(--blu); color: var(--su-blu); transition: transform .15s ease; }
@@ -325,12 +327,12 @@ footer .logo-grande { width: 150px; }
     <a href="#casa" data-t="nav.casa">La casa</a>
     <a href="#milano" data-t="nav.milano">Milano</a>
     <a href="#dove" data-t="nav.dove">Dove siamo</a>
-    <a href="pagamento">Paga / Pay</a>
   </nav>
   <div class="lingua" role="group" aria-label="Lingua / Language">
     <button type="button" data-lingua="it" aria-pressed="true">IT</button>
     <button type="button" data-lingua="en" aria-pressed="false">EN</button>
   </div>
+  <a class="btn chiaro paga-top" href="pagamento"><span aria-hidden="true">💳</span> <span data-l-paga>Paga</span></a>
   <a class="btn" href="#checkin" data-t="nav.checkin">Check-in</a>
 </header>
 
@@ -710,6 +712,7 @@ footer .logo-grande { width: 150px; }
     document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
     document.querySelectorAll('[data-t-alt]').forEach((el) => { el.alt = t(el.dataset.tAlt); });
     document.querySelectorAll('[data-lingua]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lingua === lingua));
+    document.querySelectorAll('[data-l-paga]').forEach((e) => { e.textContent = lingua === 'it' ? 'Paga' : 'Pay'; });
     const msg = encodeURIComponent(t('wa.msg'));
     $('#wa').href = WHATSAPP_NUMERO ? `https://wa.me/${WHATSAPP_NUMERO}?text=${msg}` : `https://wa.me/?text=${msg}`;
     $('#aggiornato').textContent = t('mi.aggiornato', { d: giorno(AGGIORNATO).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) });
