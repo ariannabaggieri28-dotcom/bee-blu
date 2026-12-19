@@ -126,20 +126,6 @@ footer .logo-m { width: 30px; }
     <button type="button" class="avanti" id="dopo"></button>
   </div>
 
-  <section class="consigli">
-    <h2 data-l="it">Da sapere</h2>
-    <h2 data-l="en">Good to know</h2>
-    <ul data-l="it">
-      <li>Il comando è sulla parete del soggiorno.</li>
-      <li>La casa si scalda in circa 20–30 minuti. Tieni le finestre chiuse.</li>
-      <li>Se in alto a sinistra vedi la <b>ventola</b> invece del sole, esce solo aria: rifai il passo 2.</li>
-    </ul>
-    <ul data-l="en">
-      <li>The control is on the living room wall.</li>
-      <li>The flat warms up in about 20–30 minutes. Keep the windows closed.</li>
-      <li>If you see a <b>fan</b> instead of the sun at the top left, it's only blowing air: repeat step 2.</li>
-    </ul>
-  </section>
 
   <section class="aiuto">
     <h2 data-l="it">Non funziona?</h2>
@@ -171,6 +157,8 @@ footer .logo-m { width: 30px; }
       en: ['Faster (optional)', `Use ${k('▼')} to reach the <b>third icon</b> (fan with 5) and ${k('‹')} ${k('›')} to set it to <b>6</b>.`] },
     { img: 'a', p: ['power'], it: ['Quando uscite', `Al check-out premi di nuovo ${k('⏻')}: la luce verde si spegne.`],
       en: ['When you leave', `At check-out press ${k('⏻')} again: the green light turns off.`] },
+    { img: 'a', p: [], it: ['Da sapere', `<ul style="margin:0;padding-left:20px;display:grid;gap:6px"><li>La casa si scalda in circa 20–30 minuti.</li><li>Tieni le finestre chiuse mentre il riscaldamento è acceso.</li><li>Se in alto a sinistra vedi la <b>ventola</b> invece del sole, esce solo aria: torna al passo 2.</li></ul>`],
+      en: ['Good to know', `<ul style="margin:0;padding-left:20px;display:grid;gap:6px"><li>The flat warms up in about 20–30 minutes.</li><li>Keep the windows closed while the heating is on.</li><li>If you see a <b>fan</b> instead of the sun at the top left, it's only blowing air: go back to step 2.</li></ul>`] },
   ];
   let i = 0, lingua = 'it';
   const $ = (id) => document.getElementById(id);
@@ -180,7 +168,7 @@ footer .logo-m { width: 30px; }
     const s = passi[i], P = s.img === 'b' ? B : A;
     $('schermo').classList.toggle('menu', s.img === 'b');
     const c = s.p.map((x) => P[x]);
-    $('segni').innerHTML = `<defs><mask id="m"><rect width="789" height="789" fill="#fff"/>${c.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('')}</mask></defs>
+    $('segni').innerHTML = !c.length ? '' : `<defs><mask id="m"><rect width="789" height="789" fill="#fff"/>${c.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('')}</mask></defs>
       <rect width="789" height="789" fill="#000" opacity=".28" mask="url(#m)"/>
       ${c.map(([x, y, r]) => `<circle class="anello" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#FFC93C" stroke-width="8"/>`).join('')}`;
     const t = s[lingua];
