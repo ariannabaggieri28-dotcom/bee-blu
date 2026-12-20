@@ -619,6 +619,7 @@ function apri(id) {
       <li><span class="ic ${ci.questura.cls === 'ok' ? 'ok' : ci.questura.cls === 'err' ? 'err' : ''}">${ci.questura.cls === 'ok' ? '✓' : ci.questura.cls === 'err' ? '!' : ''}</span><span><b>Schedine in Questura</b><small>${esc(ci.questura.txt)}${ci.questura.errore ? ` · ${esc(ci.questura.errore)}` : ''}</small></span></li>
     </ol>
     ${!ci.osp && p.stato !== 'annullata' ? `<div class="azioni"><button class="btn sec picc" data-copia="https://www.beeblu.it/?c=${esc(p.codice_canale)}#checkin">Copia il link del check-in</button></div>` : ''}
+    ${proprietaria() && ci.osp ? `<div class="azioni"><button class="btn sec picc" data-documento>Vedi documento e ospiti</button></div><div id="doc-box"></div>` : ''}
     ${proprietaria() ? `<div class="campo"><label><i class="ic-l">${ICO.altre}</i>Altre spese (rimborsi, marca da bollo…)</label></div>
     <div class="lista" style="margin-top:6px">${altre.map((x) => `<div class="riga" style="cursor:default;padding:10px 0"><span class="t"><b>${esc(CAT[x.categoria])} · ${eur(x.importo)}</b>${x.descrizione ? `<small>${esc(x.descrizione)}</small>` : ''}</span><button class="x" data-elimina-costo="${x.id}" aria-label="Elimina">×</button></div>`).join('') || '<p class="vuoto" style="padding:8px 0">Nessuna.</p>'}</div>
     <form id="f-altra" class="due"><div class="campo"><label for="a-c">Tipo</label><select id="a-c" name="categoria">${ALTRE.map((k) => `<option value="${k}">${CAT[k]}</option>`).join('')}</select></div><div class="campo"><label for="a-i">Importo (€)</label><input id="a-i" name="importo" inputmode="decimal" placeholder="Es. 2,00" required></div>
@@ -632,6 +633,16 @@ function apri(id) {
     if (e.target === velo || e.target.closest('[data-chiudi]')) return chiudi();
     const cp = e.target.closest('[data-copia]');
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copia); toast('Link copiato'); } catch { prompt('Copia il link', cp.dataset.copia); } }
+    const dv = e.target.closest('[data-documento]');
+    if (dv) {
+      const box = velo.querySelector('#doc-box'); dv.disabled = true; box.innerHTML = '<p class="nota">Carico…</p>';
+      const { data: osp, error } = await sb.from('ospiti').select('ordine,nome,cognome,data_nascita,cittadinanza,tipo_documento,numero_documento,luogo_rilascio,foto_documento_path,foto_retro_path').eq('prenotazione_id', p.id).order('ordine');
+      if (error) { dv.disabled = false; box.innerHTML = ''; return toast('Errore: ' + error.message); }
+      const foto = async (path) => { if (!path) return ''; const { data } = await sb.storage.from('documenti').createSignedUrl(path, 300); return data?.signedUrl ? `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(data.signedUrl)}" alt="Documento" style="width:100%;border-radius:14px;margin-top:8px;display:block"></a>` : '<p class="nota">Foto non disponibile.</p>'; };
+      const capo = osp.find((o) => o.ordine === 0) || {};
+      const [fr, re] = await Promise.all([foto(capo.foto_documento_path), foto(capo.foto_retro_path)]);
+      box.innerHTML = `<dl class="det" style="margin-top:12px">${osp.map((o) => `<dt>${o.ordine === 0 ? 'Ospite principale' : 'Ospite ' + (o.ordine + 1)}</dt><dd><b>Cognome:</b> ${esc(o.cognome)}<br><b>Nome:</b> ${esc(o.nome)}${o.data_nascita ? `<br>Nato il ${gg(o.data_nascita, { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}${o.cittadinanza ? ` · ${esc(o.cittadinanza)}` : ''}${o.numero_documento ? `<br>${esc(o.tipo_documento || 'Documento')} ${esc(o.numero_documento)}${o.luogo_rilascio ? ' · ' + esc(o.luogo_rilascio) : ''}` : ''}</dd>`).join('')}</dl>${fr}${re}<p class="nota">I link alle foto scadono dopo 5 minuti.</p>`;
+    }
   });
   velo.querySelector('#f-altra')?.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target; const importo = leggiEuro(f.importo.value);
