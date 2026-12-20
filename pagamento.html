@@ -76,6 +76,7 @@ footer .logo-m { width: 30px; }
 .paga input[type=text] { font-size: 17px; font-weight: 500; }
 .paga .btn { justify-content: center; font-size: 18px; padding: 16px; border: 0; cursor: pointer; font-family: inherit; }
 .nota { color: var(--tenue); font-size: 15px; }
+  .calcolo{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#eef3ff;font-size:15px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -97,6 +98,7 @@ footer .logo-m { width: 30px; }
     <p class="indirizzo" data-l="en">For the city tax or extras agreed with us.</p>
   </section>
   <form class="paga" id="paga">
+    <p class="calcolo" id="calcolo" hidden></p>
     <label><span data-l="it">Importo (€)</span><span data-l="en">Amount (€)</span>
       <input id="importo" type="text" inputmode="decimal" placeholder="0,00" required></label>
     <label><span data-l="it">Causale</span><span data-l="en">Description</span>
@@ -121,6 +123,15 @@ footer .logo-m { width: 30px; }
   const q = new URLSearchParams(location.search);
   if (q.get('importo')) document.getElementById('importo').value = q.get('importo');
   if (q.get('causale')) document.getElementById('causale').value = q.get('causale');
+  const ad = parseInt(q.get('adulti'), 10), nt = parseInt(q.get('notti'), 10);
+  if (ad > 0 && ad < 10 && nt > 0 && nt < 100) {
+    const nTax = Math.min(nt, 14), tot = (ad * nTax * 9.5).toFixed(2).replace('.', ',');
+    document.getElementById('importo').value = tot;
+    if (!q.get('causale')) document.getElementById('causale').value = 'Tassa di soggiorno / City tax';
+    const c = document.getElementById('calcolo'); c.hidden = false;
+    c.innerHTML = '<span data-l="it">Tassa di soggiorno: ' + ad + (ad === 1 ? ' adulto' : ' adulti') + ' × ' + nTax + (nTax === 1 ? ' notte' : ' notti') + ' × 9,50 € = <strong>' + tot + ' €</strong></span>'
+      + '<span data-l="en">City tax: ' + ad + (ad === 1 ? ' adult' : ' adults') + ' × ' + nTax + (nTax === 1 ? ' night' : ' nights') + ' × €9.50 = <strong>€' + tot.replace(',', '.') + '</strong></span>';
+  }
   document.getElementById('paga').addEventListener('submit', (e) => {
     e.preventDefault();
     const n = parseFloat(document.getElementById('importo').value.replace(/[€\s]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.'));
