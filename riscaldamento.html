@@ -65,7 +65,10 @@ p { margin: 0; }
 .aiuto { margin: 40px var(--g) 0; padding: 24px; border-radius: 30px; background: var(--cielo); display: grid; gap: 10px; justify-items: start; }
 .aiuto h2 { font-size: 30px; color: var(--blu); }
 .copertina .aiuto { display: none; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .btn { display: inline-flex; justify-content: center; margin-top: 4px; padding: 14px 22px; border-radius: 999px; background: var(--blu); color: var(--su-blu); font-weight: 700; text-decoration: none; }
+.aiuto .btn.btn2 { background: transparent; color: var(--blu); box-shadow: inset 0 0 0 2px var(--blu); }
+.aiuto a strong { white-space: nowrap; }
 footer { padding: 32px var(--g) 44px; display: flex; align-items: center; gap: 12px; color: var(--tenue); font-size: 14px; }
 footer .logo-m { width: 30px; }
 
@@ -132,7 +135,9 @@ footer .logo-m { width: 30px; }
     <h2 data-l="en">Not working?</h2>
     <p data-l="it">Scrivici in chat o su WhatsApp, ti rispondiamo subito.</p>
     <p data-l="en">Message us in the chat or on WhatsApp, we'll reply right away.</p>
-    <a class="btn" href="https://wa.me/393515995973">WhatsApp</a>
+    <p data-l="it">Arianna: <a href="https://wa.me/393515995973"><strong>+39 351 599 5973</strong></a><br>Se non rispondo, chiama Clarissa: <a href="tel:+393275604264"><strong>+39 327 560 4264</strong></a></p>
+    <p data-l="en">Arianna: <a href="https://wa.me/393515995973"><strong>+39 351 599 5973</strong></a><br>If I don't answer, call Clarissa: <a href="tel:+393275604264"><strong>+39 327 560 4264</strong></a></p>
+    <div class="btns"><a class="btn" href="https://wa.me/393515995973">WhatsApp Arianna</a> <a class="btn btn2" href="https://wa.me/393275604264">WhatsApp Clarissa</a></div>
   </section>
 </main>
 <footer><span class="logo-m" aria-hidden="true"></span>Bee&amp;blu · Via Bressanone 10, Milano</footer>
