@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FEFDF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07122E" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<meta name="description" content="Bee&amp;blu: come avviare la lavastoviglie. How to start the dishwasher.">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<title>Bee&amp;blu · Lavastoviglie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,900&display=swap">
+<style>
+/* Guida alla lavastoviglie (dallo sticker stampato). Stesso stile di index.html. Una lingua alla volta (switcher IT/EN, scelta condivisa con il sito). */
+:root {
+  --blu: #003DB2; --crema: #FEFDF8; --cielo: #E5ECFB; --inchiostro: #0B1B44; --tenue: #4C5A7D; --bordo: #D3DDF5;
+  --bg: var(--crema); --fondo-esterno: #DCE5FA; --fg: var(--inchiostro); --superficie: #FFFFFF; --su-blu: #FEFDF8; --giallo: #FFC93C;
+  --font: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --g: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #07122E; --fondo-esterno: #030A1C; --fg: #F1F3FB; --superficie: #0E1C45; --cielo: #13265A; --tenue: #A9B6D8; --bordo: #263C7A; --blu: #6E96FF; --su-blu: #07122E; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #07122E; --fondo-esterno: #030A1C; --fg: #F1F3FB; --superficie: #0E1C45; --cielo: #13265A; --tenue: #A9B6D8; --bordo: #263C7A; --blu: #6E96FF; --su-blu: #07122E; color-scheme: dark; }
+* { box-sizing: border-box; }
+html:lang(it) [data-l="en"], html:lang(en) [data-l="it"] { display: none !important; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.sito { max-width: 440px; margin: 0 auto; background: var(--bg); min-height: 100vh; overflow-x: clip; }
+
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2 { margin: 0; line-height: .95; letter-spacing: -0.04em; font-weight: 900; text-wrap: balance; }
+p { margin: 0; }
+.logo-m { display: block; aspect-ratio: 263 / 297; background: var(--blu); -webkit-mask: url(img/logo.svg) center / contain no-repeat; mask: url(img/logo.svg) center / contain no-repeat; }
+
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) var(--g) 10px; }
+
+.top .logo-m { width: 40px; }
+.top a.home { margin-right: auto; }
+.lingua { display: flex; background: var(--cielo); border-radius: 999px; padding: 3px; }
+.lingua button { font: inherit; font-size: 14px; font-weight: 700; border: 0; background: transparent; color: var(--tenue); padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+.lingua button[aria-pressed="true"] { background: var(--superficie); color: var(--blu); }
+.pdf { font-weight: 700; font-size: 15px; text-decoration: none; padding: 10px 16px; border-radius: 999px; background: var(--blu); color: var(--su-blu); }
+
+.testa { padding: 22px var(--g) 8px; }
+.etichetta { font-size: 15px; font-weight: 700; color: var(--blu); }
+.testa h1 { font-size: 64px; color: var(--blu); margin-top: 10px; }
+.indirizzo { margin-top: 18px; display: inline-block; font-weight: 700; font-size: 16px; padding: 8px 14px; border-radius: 999px; background: var(--cielo); }
+
+.codice { margin: 22px var(--g) 0; padding: 20px 22px; border-radius: 28px; background: var(--blu); color: var(--su-blu); font-size: 18px; }
+.codice strong { font-weight: 900; }
+
+.passo { padding: 40px var(--g) 4px; }
+.passo .num { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--blu); color: var(--su-blu); font-weight: 900; font-size: 22px; }
+.passo h2 { font-size: 40px; margin-top: 12px; }
+.foto { position: relative; margin-top: 16px; border-radius: 30px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 30, 100, .14); background: var(--cielo); }
+.foto img { width: 100%; height: auto; }
+.foto svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.segno { fill: none; stroke: var(--giallo); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+.testo { margin-top: 16px; font-size: 19px; }
+.tasto { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 9px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo), 0 2px 0 var(--bordo); font-weight: 900; font-size: 17px; color: var(--fg); vertical-align: -6px; }
+
+.aiuto { margin: 40px var(--g) 0; padding: 24px; border-radius: 30px; background: var(--cielo); display: grid; gap: 10px; justify-items: start; }
+.aiuto h2 { font-size: 30px; color: var(--blu); }
+.copertina .aiuto { display: none; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.btn { display: inline-flex; justify-content: center; margin-top: 4px; padding: 14px 22px; border-radius: 999px; background: var(--blu); color: var(--su-blu); font-weight: 700; text-decoration: none; }
+.aiuto .btn.btn2 { background: transparent; color: var(--blu); box-shadow: inset 0 0 0 2px var(--blu); }
+.aiuto a strong { white-space: nowrap; }
+footer { padding: 32px var(--g) 44px; display: flex; align-items: center; gap: 12px; color: var(--tenue); font-size: 14px; }
+footer .logo-m { width: 30px; }
+
+.guida { position: sticky; top: calc(60px + env(safe-area-inset-top, 0px)); z-index: 2; background: var(--bg); padding: 4px var(--g) 10px; }
+.guida .titolo { font-weight: 800; font-size: 20px; color: var(--blu); margin: 0 0 8px; }
+.pannello { border-radius: 20px; background: #15181F; padding: 10px 6px 4px; box-shadow: 0 14px 32px rgba(0, 30, 100, .12); }
+.pannello svg { display: block; width: 100%; height: auto; }
+.schermo { position: relative; border-radius: 24px; overflow: hidden; aspect-ratio: 1; background: #EEE9E2; box-shadow: 0 14px 32px rgba(0, 30, 100, .12); width: min(100%, 44vh); margin: 0 auto; }
+.schermo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s; }
+.schermo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.schermo .b { opacity: 0; }
+.schermo.menu .b { opacity: 1; }
+.scheda { margin: 6px var(--g) 0; padding: 18px 20px; border-radius: 24px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo); min-height: 150px; }
+.scheda .quale { display: flex; align-items: center; gap: 10px; }
+.scheda .num { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--blu); color: var(--su-blu); font-weight: 900; font-size: 19px; }
+.scheda h2 { font-size: 24px; margin: 0; }
+.scheda .testo { margin-top: 10px; }
+.puntini { display: flex; gap: 6px; justify-content: center; margin: 14px 0 0; }
+.puntini button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--bordo); }
+.puntini button[aria-current="true"] { background: var(--blu); width: 22px; border-radius: 5px; }
+.comandi { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin: 14px var(--g) 0; }
+.comandi button { font: inherit; font-weight: 700; font-size: 17px; padding: 15px; border-radius: 999px; border: 0; background: var(--cielo); color: var(--blu); }
+.comandi .avanti { background: var(--blu); color: #fff; }
+.comandi button:disabled { opacity: .4; }
+.consigli { margin: 34px var(--g) 0; padding: 22px; border-radius: 24px; background: var(--superficie); box-shadow: inset 0 0 0 2px var(--bordo); display: grid; gap: 10px; }
+.consigli h2 { font-size: 26px; color: var(--blu); }
+.consigli ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+@keyframes pulsa { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.anello { animation: pulsa 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anello { animation: none; } .schermo img { transition: none; } }
+</style>
+</head>
+<body>
+<div class="sito">
+<header class="top">
+  <a class="home" href="./" aria-label="Bee&amp;blu"><span class="logo-m" aria-hidden="true"></span></a>
+  <div class="lingua" role="group" aria-label="Lingua / Language">
+    <button type="button" data-lingua="it" aria-pressed="true">IT</button>
+    <button type="button" data-lingua="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main>
+  <div class="guida">
+    <p class="titolo" data-l="it">🍽️ Avviare la lavastoviglie</p>
+    <p class="titolo" data-l="en">🍽️ Starting the dishwasher</p>
+    <div class="pannello" id="schermo">
+      <svg viewBox="0 0 519 70" role="img" aria-label="Pannello della lavastoviglie / Dishwasher panel">
+        <g transform="translate(0,-26)" font-family="DM Sans, sans-serif" font-weight="700" fill="#C9CFDB" font-size="8" text-anchor="middle">
+          <circle cx="34" cy="52" r="8" stroke="#fff" stroke-width="1.8" fill="none"/><line x1="34" y1="47" x2="34" y2="56" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><text x="34" y="80">On / Off</text>
+          <circle cx="80" cy="52" r="7.5" stroke="#C9CFDB" stroke-width="1.6" fill="none"/><path d="M80 48.5V52L82.5 53.5" stroke="#C9CFDB" stroke-width="1.6" stroke-linecap="round"/><text x="80" y="80">Delay</text>
+          <rect x="104" y="38" width="76" height="30" rx="4" fill="#0B0D12" stroke="#2C3240"/><line x1="110" y1="44" x2="160" y2="44" stroke="#7CC242" stroke-width="2"/><text x="171" y="47" fill="#7CC242" font-size="7">ECO</text><text x="142" y="63" fill="#fff" font-size="14" font-weight="800">4:00</text><text x="142" y="80">ECOMETER</text>
+          <rect x="196" y="40" width="176" height="24" rx="12" stroke="#5B6372" stroke-width="1.6" fill="none"/><rect x="198" y="42" width="58" height="20" rx="10" fill="#6E96FF"/><text x="227" y="56" fill="#15181F" font-size="10" font-weight="800">Quick</text><line x1="262" y1="52" x2="340" y2="52" stroke="#5B6372" stroke-width="1.8" stroke-dasharray="1.5 3"/><text x="355" y="56" fill="#fff" font-size="10" font-weight="800">ECO</text><text x="284" y="80">MY TIME</text>
+          <path d="M400 50h14v6a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M398 50h18M405 46v4M409 46v4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M417 43v5M414.5 45.5h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><text x="408" y="80">ExtraPower</text>
+          <path d="M448 44h7l-1 6a2.5 2.5 0 0 1-5 0zM451.5 52.5v6M448.5 58.5h6M458 44h7l-1 6a2.5 2.5 0 0 1-5 0zM461.5 52.5v6M458.5 58.5h6" stroke="#C9CFDB" stroke-width="1.4" fill="none" stroke-linejoin="round"/><text x="456" y="80">GlassCare</text>
+          <rect x="482" y="38" width="28" height="30" rx="2" stroke="#C9CFDB" stroke-width="1.2" fill="none"/><text x="496" y="57" fill="#fff" font-size="7.5" font-weight="800">AUTO</text>
+        </g>
+        <g id="segni" transform="translate(0,-26)"></g>
+      </svg>
+    </div>
+  </div>
+
+  <section class="scheda" aria-live="polite">
+    <div class="quale"><span class="num" id="num">1</span><h2 id="tit"></h2></div>
+    <p class="testo" id="txt"></p>
+  </section>
+  <div class="puntini" id="puntini"></div>
+  <div class="comandi">
+    <button type="button" id="prima"><span data-l="it">‹ Indietro</span><span data-l="en">‹ Back</span></button>
+    <button type="button" class="avanti" id="dopo"></button>
+  </div>
+
+
+  <section class="aiuto">
+    <h2 data-l="it">Non funziona?</h2>
+    <h2 data-l="en">Not working?</h2>
+    <p data-l="it">Scrivici in chat o su WhatsApp, ti rispondiamo subito.</p>
+    <p data-l="en">Message us in the chat or on WhatsApp, we'll reply right away.</p>
+    <p data-l="it">Arianna: <a href="https://wa.me/393515995973"><strong>+39 351 599 5973</strong></a><br>Se non rispondo, chiama Clarissa: <a href="tel:+393275604264"><strong>+39 327 560 4264</strong></a></p>
+    <p data-l="en">Arianna: <a href="https://wa.me/393515995973"><strong>+39 351 599 5973</strong></a><br>If I don't answer, call Clarissa: <a href="tel:+393275604264"><strong>+39 327 560 4264</strong></a></p>
+    <div class="btns"><a class="btn" href="https://wa.me/393515995973">WhatsApp Arianna</a> <a class="btn btn2" href="https://wa.me/393275604264">WhatsApp Clarissa</a></div>
+  </section>
+</main>
+<footer><span class="logo-m" aria-hidden="true"></span>Bee&amp;blu · Via Bressanone 10, Milano</footer>
+</div>
+<script>
+(() => {
+  const k = (t) => `<span class="tasto">${t}</span>`;
+  // Segni sul pannello (coordinate dello sticker 519×96)
+  const P = { on: ['c', 34, 52, 14], quick: ['r', 194, 38, 66, 28], extra: ['c', 408, 52, 16] };
+  const passi = [
+    { p: ['on'], it: ['Accendi', `Premi ${k('On / Off')}, il primo tasto a sinistra.`], en: ['Switch on', `Press ${k('On / Off')}, the first button on the left.`] },
+    { p: ['quick'], it: ['Scegli Quick', `Sulla barra centrale tocca la parte a sinistra, verso <b>Quick</b>.`], en: ['Choose Quick', `On the middle bar, tap the left end, towards <b>Quick</b>.`] },
+    { p: ['extra'], it: ['Premi ExtraPower', `Premi ${k('ExtraPower')} per lavare meglio anche con il programma rapido.`], en: ['Press ExtraPower', `Press ${k('ExtraPower')} for a better wash even on the quick programme.`] },
+    { p: [], it: ['Chiudi lo sportello', `Chiudi bene lo sportello: <b>parte da sola</b>. Non c'è un tasto Start.`], en: ['Close the door', `Close the door firmly: <b>it starts by itself</b>. There is no Start button.`] },
+  ];
+  let i = 0, lingua = 'it';
+  const $ = (id) => document.getElementById(id);
+  const pt = $('puntini');
+  passi.forEach((_, n) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', n + 1); b.onclick = () => vai(n); pt.append(b); });
+  function disegna() {
+    const s = passi[i];
+    $('segni').innerHTML = s.p.map((x) => { const v = P[x]; return v[0] === 'c'
+      ? `<circle class="anello" cx="${v[1]}" cy="${v[2]}" r="${v[3]}" fill="none" stroke="#FFC93C" stroke-width="3.5"/>`
+      : `<rect class="anello" x="${v[1]}" y="${v[2]}" width="${v[3]}" height="${v[4]}" rx="14" fill="none" stroke="#FFC93C" stroke-width="3.5"/>`; }).join('');
+    const t = s[lingua];
+    $('num').textContent = i + 1; $('tit').textContent = t[0]; $('txt').innerHTML = t[1];
+    [...pt.children].forEach((b, n) => b.setAttribute('aria-current', n === i));
+    $('prima').disabled = i === 0;
+    $('dopo').textContent = i === passi.length - 1 ? (lingua === 'it' ? 'Ricomincia ↺' : 'Start again ↺') : (lingua === 'it' ? 'Avanti ›' : 'Next ›');
+  }
+  function vai(n) { i = (n + passi.length) % passi.length; disegna(); }
+  $('prima').onclick = () => vai(i - 1);
+  $('dopo').onclick = () => vai(i === passi.length - 1 ? 0 : i + 1);
+  // scorrimento col dito sull'immagine
+  let x0 = null;
+  $('schermo').addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  $('schermo').addEventListener('touchend', (e) => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) vai(d < 0 ? i + 1 : i - 1); x0 = null; });
+
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'it' || q === 'en') lingua = q;
+  else try { const s = localStorage.getItem('beeblu-lingua'); if (s === 'it' || s === 'en') lingua = s; else if (!navigator.language.startsWith('it')) lingua = 'en'; } catch { if (!navigator.language?.startsWith('it')) lingua = 'en'; }
+  function applica() {
+    document.documentElement.lang = lingua;
+    document.title = lingua === 'it' ? 'Bee&blu · Lavastoviglie' : 'Bee&blu · Dishwasher';
+    document.querySelectorAll('[data-lingua]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lingua === lingua));
+    disegna();
+  }
+  document.querySelectorAll('[data-lingua]').forEach((b) => b.addEventListener('click', () => {
+    lingua = b.dataset.lingua; applica();
+    try { localStorage.setItem('beeblu-lingua', lingua); } catch {}
+  }));
+  applica();
+})();
+</script>
+</body>
+</html>
