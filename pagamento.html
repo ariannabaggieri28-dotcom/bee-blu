@@ -135,10 +135,10 @@ footer .logo-m { width: 30px; }
     const TARIFFE = [['2027-01-01', 480], ['2000-01-01', 950]];
     const tariffa = (g) => TARIFFE.find(([dal]) => g >= dal)[1];
     const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
-    // Accetta AAAA-MM-GG oppure GG.MM.AAAA / GG/MM/AAAA / GG-MM-AAAA (come lo scrive Smoobu in [arrivalDate]).
+    // Accetta AAAA-MM-GG oppure GG.MM.AA(AA) / GG/MM/AA(AA) (come lo scrive Smoobu in [arrivalDate]).
     let ar = (q.get('arrivo') || '').trim();
-    const m = ar.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
-    if (m) ar = m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    const m = ar.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/);
+    if (m) ar = (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
     const arrivo = /^\d{4}-\d{2}-\d{2}$/.test(ar) && !isNaN(Date.parse(ar)) ? ar : null;
     const nTax = Math.min(nt, 14), gruppi = [];
     for (let i = 0; i < nTax; i++) {
