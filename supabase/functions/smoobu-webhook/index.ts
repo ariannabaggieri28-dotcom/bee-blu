@@ -21,11 +21,25 @@ const t = (v: unknown, max: number) => String(v ?? '').replace(/\s+/g, ' ').trim
 const num = (v: unknown) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+// Tassa di soggiorno del Comune di Milano: conta la singola notte, max 14 notti.
+// Le tariffe stanno in impostazioni.contabilita.tassa_tariffe; queste sono la riserva.
+type Tariffa = { dal: string; euro: number };
+const TARIFFE: Tariffa[] = [{ dal: '2000-01-01', euro: 9.5 }, { dal: '2027-01-01', euro: 4.8 }];
+function tassaMilano(arrivo: string, adulti: number, notti: number, tariffe: Tariffa[]) {
+  const ord = [...tariffe].sort((a, b) => b.dal.localeCompare(a.dal));
+  let tot = 0;
+  for (let i = 0; i < Math.min(notti, 14); i++) {
+    const g = new Date(Date.parse(arrivo + 'T12:00:00Z') + i * 864e5).toISOString().slice(0, 10);
+    tot += adulti * (ord.find((x) => g >= x.dal)?.euro ?? 0);
+  }
+  return tot;
+}
+
 // Importi della prenotazione dai dati di Smoobu.
 // Airbnb: "price" è quanto versa Airbnb; il lordo è la somma degli elementi del prezzo (tassa esclusa).
 // Booking: "price" è il lordo; costo = (commissione + costo pagamento) + IVA 22%.
 // Dirette: lordo = price, costi del pagamento da inserire a mano.
-function importi(d: any, can: string, ospiti: number, notti: number) {
+function importi(d: any, can: string, ospiti: number, notti: number, tariffe: Tariffa[]) {
   const price = num(d.price);
   const tassa = num(d['city-tax']);
   const comm = num(d['commission-included']);
@@ -42,7 +56,7 @@ function importi(d: any, can: string, ospiti: number, notti: number) {
   } else if (can === 'booking') {
     costo = (comm + pagamento) * 1.22;
   }
-  if (can !== 'airbnb' && !tassaFin) tassaFin = 9.5 * ospiti * Math.min(notti, 14);
+  if (can !== 'airbnb' && !tassaFin) tassaFin = tassaMilano(String(d.arrival), ospiti, notti, tariffe);
   return {
     importo_lordo: r2(lordo), costo_portale: r2(costo), tassa_soggiorno: r2(tassaFin), stato_tassa: stato,
     dati_prezzo: { price, tassa, comm, pagamento, somma_elementi: r2(somma), price_paid: d['price-paid'] ?? null, elementi: elementi.slice(0, 20) },
@@ -104,7 +118,10 @@ Deno.serve(async (req) => {
     aggiornato_il: new Date().toISOString(),
   };
 
-  const imp2 = importi(d, riga.canale, Number(d.adults) || ospiti, notti);
+  const { data: cont } = await sb.from('impostazioni').select('valore').eq('chiave', 'contabilita').maybeSingle();
+  const tt = cont?.valore?.tassa_tariffe;
+  const tariffe: Tariffa[] = Array.isArray(tt) && tt.length ? tt : TARIFFE;
+  const imp2 = importi(d, riga.canale, Number(d.adults) || ospiti, notti, tariffe);
   const { data: esiste } = await sb.from('prenotazioni').select('id,stato,importi_manuali,tassa_stato').eq('smoobu_id', smoobuId).maybeSingle();
   if (esiste) {
     const agg: Record<string, unknown> = { ...riga, dati_prezzo: imp2.dati_prezzo };

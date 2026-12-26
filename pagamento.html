@@ -130,12 +130,25 @@ footer .logo-m { width: 30px; }
   if (q.get('causale')) document.getElementById('causale').value = q.get('causale');
   const ad = parseInt(q.get('adulti'), 10), nt = parseInt(q.get('notti'), 10);
   if (ad > 0 && ad < 10 && nt > 0 && nt < 100) {
-    const nTax = Math.min(nt, 14), tot = (ad * nTax * 9.5).toFixed(2).replace('.', ',');
-    document.getElementById('importo').value = tot;
+    // Tariffe del Comune di Milano, a persona a notte: conta la singola notte.
+    // Con ?arrivo=AAAA-MM-GG si calcola notte per notte; senza, si usa la tariffa di oggi.
+    const TARIFFE = [['2027-01-01', 480], ['2000-01-01', 950]];
+    const tariffa = (g) => TARIFFE.find(([dal]) => g >= dal)[1];
+    const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+    const arrivo = /^\d{4}-\d{2}-\d{2}$/.test(q.get('arrivo') || '') && !isNaN(Date.parse(q.get('arrivo'))) ? q.get('arrivo') : null;
+    const nTax = Math.min(nt, 14), gruppi = [];
+    for (let i = 0; i < nTax; i++) {
+      const c = tariffa(arrivo ? new Date(Date.parse(arrivo + 'T12:00:00Z') + i * 864e5).toISOString().slice(0, 10) : oggi);
+      const u = gruppi[gruppi.length - 1];
+      if (u && u.c === c) u.n++; else gruppi.push({ c, n: 1 });
+    }
+    const it = (c) => (c / 100).toFixed(2).replace('.', ','), en = (c) => (c / 100).toFixed(2);
+    const tot = gruppi.reduce((s, x) => s + ad * x.n * x.c, 0);
+    document.getElementById('importo').value = it(tot);
     if (!q.get('causale')) document.getElementById('causale').value = 'Tassa di soggiorno / City tax';
     const c = document.getElementById('calcolo'); c.hidden = false;
-    c.innerHTML = '<span data-l="it">Tassa di soggiorno: ' + ad + (ad === 1 ? ' adulto' : ' adulti') + ' × ' + nTax + (nTax === 1 ? ' notte' : ' notti') + ' × 9,50 € = <strong>' + tot + ' €</strong></span>'
-      + '<span data-l="en">City tax: ' + ad + (ad === 1 ? ' adult' : ' adults') + ' × ' + nTax + (nTax === 1 ? ' night' : ' nights') + ' × €9.50 = <strong>€' + tot.replace(',', '.') + '</strong></span>';
+    c.innerHTML = '<span data-l="it">Tassa di soggiorno: ' + gruppi.map((x) => ad + (ad === 1 ? ' adulto' : ' adulti') + ' × ' + x.n + (x.n === 1 ? ' notte' : ' notti') + ' × ' + it(x.c) + ' €').join(' + ') + ' = <strong>' + it(tot) + ' €</strong></span>'
+      + '<span data-l="en">City tax: ' + gruppi.map((x) => ad + (ad === 1 ? ' adult' : ' adults') + ' × ' + x.n + (x.n === 1 ? ' night' : ' nights') + ' × €' + en(x.c)).join(' + ') + ' = <strong>€' + en(tot) + '</strong></span>';
   }
   document.getElementById('paga').addEventListener('submit', (e) => {
     e.preventDefault();
