@@ -131,11 +131,15 @@ footer .logo-m { width: 30px; }
   const ad = parseInt(q.get('adulti'), 10), nt = parseInt(q.get('notti'), 10);
   if (ad > 0 && ad < 10 && nt > 0 && nt < 100) {
     // Tariffe del Comune di Milano, a persona a notte: conta la singola notte.
-    // Con ?arrivo=AAAA-MM-GG si calcola notte per notte; senza, si usa la tariffa di oggi.
+    // Con ?arrivo= (data di arrivo) si calcola notte per notte; senza, si usa la tariffa di oggi.
     const TARIFFE = [['2027-01-01', 480], ['2000-01-01', 950]];
     const tariffa = (g) => TARIFFE.find(([dal]) => g >= dal)[1];
     const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
-    const arrivo = /^\d{4}-\d{2}-\d{2}$/.test(q.get('arrivo') || '') && !isNaN(Date.parse(q.get('arrivo'))) ? q.get('arrivo') : null;
+    // Accetta AAAA-MM-GG oppure GG.MM.AAAA / GG/MM/AAAA / GG-MM-AAAA (come lo scrive Smoobu in [arrivalDate]).
+    let ar = (q.get('arrivo') || '').trim();
+    const m = ar.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if (m) ar = m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    const arrivo = /^\d{4}-\d{2}-\d{2}$/.test(ar) && !isNaN(Date.parse(ar)) ? ar : null;
     const nTax = Math.min(nt, 14), gruppi = [];
     for (let i = 0; i < nTax; i++) {
       const c = tariffa(arrivo ? new Date(Date.parse(arrivo + 'T12:00:00Z') + i * 864e5).toISOString().slice(0, 10) : oggi);
